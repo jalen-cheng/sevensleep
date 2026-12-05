@@ -4,9 +4,10 @@ Off by default. Switch it on in **Settings > Autopilot > Adjust the temperature 
 While someone is asleep the temperature is the autopilot's: it moves the bed a few degrees
 around a base temperature, and the schedule's temperature changes wait until the night is over.
 
-**Not yet run through a real night.** It is covered by tests and by made-up nights run against
-the built server. [Trying it without a night](#trying-it-without-a-night) has the checks that
-take minutes.
+**Sleep detection has been checked against 14 real nights** on one Pod 5 against Apple Health
+([results below](#sleep-and-wake-accuracy-n--14)). Temperature steering itself is still experimental
+and covered by tests and replay; [Trying it without a night](#trying-it-without-a-night) has the
+checks that take minutes.
 
 Where the sensors could be wrong, it is built to do little, not to guess: the rules below hold
 whatever the sensors say.
@@ -111,6 +112,25 @@ which may read the sleeper as well as the room. Each saved minute has it, the ai
 at the hub on the floor and the mattress surface, so a few nights will show which one follows
 the room. The mattress surface is deliberately never acted on: it follows the water, so the
 autopilot would be answering its own changes.
+
+## Sleep and wake accuracy (n = 14)
+
+Checked across 14 real nights on one Pod 5 against Apple Health (single sleeper, overlapping
+left and right stays merged with `mergeSides`, calibrated rules `10/30/3`; two nights without
+tracker data excluded):
+
+| | Typical error (median) | Average error (95% CI) | Within ±15 min | Within ±30 min |
+|---|---|---|---|---|
+| **Falling asleep** | 4 min | 13.1 min *(5.4–22.4)* | 71% *(10/14)* | 86% *(12/14)* |
+| **Waking up** | 12.5 min | 14.4 min *(8.5–21.1)* | 64% *(9/14)* | 86% *(12/14)* |
+
+<img src="diagrams/sleep-accuracy.svg" width="680" alt="Dot plot of sleep and wake detection error across 14 real nights on a Pod 5 compared with Apple Health. Falling asleep: median error 4 minutes, 86% within 30 minutes. Waking up: median error 12.5 minutes, 86% within 30 minutes.">
+
+Errors lean slightly late (+12.0 min onset, +9.7 min wake) rather than early (worst early onset
+was −4 min). Confidence intervals are 95% bootstrap intervals (10,000 resamples). This is one
+sleeper against a wrist tracker rather than polysomnography, and with 14 nights the true average
+error still has roughly a ±8–10 min band. Because the night plan only anchors its curve to onset
+and wake times, ±15–30 min accuracy is enough to steer the bed without early false triggers.
 
 ## How it tells you are asleep
 

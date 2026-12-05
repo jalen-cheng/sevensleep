@@ -98,10 +98,10 @@ class SendSleepTests(unittest.TestCase):
         ])
 
     def test_it_asks_only_for_the_address(self):
-        # Setting it up is one question with an answer already filled in
+        # Setting it up is one question with the Tailscale address already filled in
         questions = builder.build_shortcut('Send sleep to SevenSleep')['WFWorkflowImportQuestions']
-        self.assertEqual([question['Text'] for question in questions], [builder.HOME_ADDRESS_QUESTION])
-        self.assertEqual(questions[0]['DefaultValue'], builder.HOME_ADDRESS)
+        self.assertEqual([question['Text'] for question in questions], [builder.ADDRESS_QUESTION])
+        self.assertEqual(questions[0]['DefaultValue'], builder.POD_ADDRESS)
 
     def test_the_repeat_opens_and_closes_as_one_group(self):
         opening, closing = [action['WFWorkflowActionParameters'] for action in self.actions
@@ -156,26 +156,27 @@ class BedShortcutTests(unittest.TestCase):
             switch, = side['WFValue']['Value']['WFDictionaryFieldValueItems']
             self.assertEqual((switch['WFKey']['Value']['string'], switch['WFValue']['Value']), ('isOn', False))
 
-    def test_the_bed_shortcuts_use_the_home_address_and_need_no_other_app(self):
+    def test_the_bed_shortcuts_use_the_tailscale_address_and_need_no_other_app(self):
         for name in ('Bed temperature', 'Bed alarm', 'Bed status', 'Bed off'):
             shortcut = builder.build_shortcut(name)
             question, = shortcut['WFWorkflowImportQuestions']
-            self.assertEqual(question['DefaultValue'], builder.HOME_ADDRESS, name)
+            self.assertEqual(question['DefaultValue'], builder.POD_ADDRESS, name)
             self.assertNotIn(TAILSCALE_ACTION, [action['WFWorkflowActionIdentifier'] for action in shortcut['WFWorkflowActions']], name)
 
-    def test_open_sevensleep_goes_straight_in_at_home_and_through_tailscale_elsewhere(self):
-        actions = actions_of('Open SevenSleep')
+    def test_open_sevensleep_connects_tailscale_and_opens_the_pod_address(self):
+        shortcut = builder.build_shortcut('Open SevenSleep')
+        question, = shortcut['WFWorkflowImportQuestions']
+        self.assertEqual(question['DefaultValue'], builder.POD_ADDRESS)
+        actions = shortcut['WFWorkflowActions']
         order = [action['WFWorkflowActionIdentifier'] for action in actions]
-        short = identifiers(actions)
-        self.assertEqual(short[:5], ['gettext', 'gettext', 'gettext', 'getwifi', 'conditional'])
-        first_open, second_open = [index for index, name in enumerate(short) if name == 'openurl']
-        otherwise = short.index('conditional', 5)
-        self.assertLess(first_open, otherwise)
-        self.assertLess(otherwise, order.index(TAILSCALE_ACTION))
-        self.assertLess(order.index(TAILSCALE_ACTION), second_open)
-        opened = [actions[index]['WFWorkflowActionParameters']['WFInput']['Value']['attachmentsByRange']['{0, 1}']['OutputName']
-                  for index in (first_open, second_open)]
-        self.assertEqual(opened, [builder.ADDRESS_OUTPUT_NAME, builder.AWAY_ADDRESS_OUTPUT_NAME])
+        self.assertEqual(order, [
+            'is.workflow.actions.gettext',
+            TAILSCALE_ACTION,
+            'is.workflow.actions.delay',
+            'is.workflow.actions.openurl',
+        ])
+        opened = actions[3]['WFWorkflowActionParameters']['WFInput']['Value']['attachmentsByRange']['{0, 1}']['OutputName']
+        self.assertEqual(opened, builder.ADDRESS_OUTPUT_NAME)
 
 
 if __name__ == '__main__':

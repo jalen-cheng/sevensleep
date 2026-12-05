@@ -7,6 +7,10 @@ version. Anything older is in the [git history](https://github.com/jalen-cheng/s
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.
 - The "Send sleep to SevenSleep" Shortcut asks only for the Pod's address when it is added, not the home Wi-Fi's name.
 
+### 3.26.2
+- iPhone Shortcuts default to the Tailscale address (`http://sevensleep:3000`) instead of `sevensleep.local`, so they work both at home and away without `.local` DNS timeouts or Wi-Fi switching.
+- Docs: real-night sleep and wake detection accuracy on Pod 5 (`n = 14` against Apple Health), with a 14-night error chart in `docs/AUTOPILOT.md`.
+
 ### 3.26.1
 - Fitting the sleep rules to a tracker no longer takes fewer than 10 still minutes for sleep, and only fits waking to a tracker that saw some; saved rules are fitted again when the Pod starts.
 

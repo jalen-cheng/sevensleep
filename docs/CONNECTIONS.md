@@ -23,21 +23,22 @@ sends the last two weeks of sleep, so it is tapped every week or so, not every d
 > the first. Turn it on once:
 > **Settings > Apps > Shortcuts > Advanced > Allow Sharing Large Amounts of Data**.
 > If that is on and the message still shows, open the Shortcut's **Details > Privacy** in the
-> Shortcuts app and set `sevensleep.local` to **Allow** (or **Reset Privacy** and run it again).
+> Shortcuts app and set `sevensleep` to **Allow** (or **Reset Privacy** and run it again).
 
 1. On the iPhone, open **[Send sleep to SevenSleep](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Send%20sleep%20to%20SevenSleep.shortcut)**, tap the download in Safari, and
    tap **Add Shortcut**.
-2. It asks for one thing, your Pod's address at home: leave `http://sevensleep.local` unless
-   your Pod has another name. If the keyboard hides the button to finish, swipe down to put it
-   away.
-3. At home, tap the Shortcut once to run it. The first run asks to read Sleep from Health, to
-   send the health samples to your Pod, and to show notifications: allow each (**Always Allow**
-   for the samples, or it asks every time).
+2. It asks for one thing, your Pod's Tailscale address: leave `http://sevensleep:3000` unless
+   your Pod has another name (or use `http://sevensleep.local` if you only run it on home Wi-Fi
+   without Tailscale). If the keyboard hides the button to finish, swipe down to put it away.
+3. With Tailscale connected, tap the Shortcut once to run it. The first run asks to read Sleep
+   from Health, to send the health samples to your Pod, and to show notifications: allow each
+   (**Always Allow** for the samples, or it asks every time).
 4. A notification from SevenSleep says what happened, for example "1 sleep received from Apple
    Health. Matched 1 stay in bed." **Data > Sleep** then shows the tracker's times on that night.
 
-**Run it at home.** The Pod's home address works nowhere else, so away from home Shortcuts says
-it could not connect, and nothing is lost: the next run at home sends the same two weeks.
+**Works at home and away.** Over Tailscale (`http://sevensleep:3000`), the Shortcut reaches the
+Pod directly on your home LAN when you are home and over Tailscale anywhere else — no `.local`
+DNS timeouts and no Wi-Fi switching needed.
 
 **When to run it.** Every week or so, or whenever you want the Sleep page to show your tracker's
 times. Each run sends every night of the last two weeks at once, so a missed week costs nothing,
