@@ -1,5 +1,6 @@
 import { Box, Tab, Tabs } from '@mui/material';
 import { useAppStore } from '@state/appStore.tsx';
+import { getSegmentStyle } from '../../theme.ts';
 import { LOWERCASE_DAYS } from './days.ts';
 import { useScheduleStore } from './scheduleStore.tsx';
 import { SHORT_DAY_NAMES, WEEK_ORDER } from './scheduleDays.ts';
@@ -17,14 +18,15 @@ export default function DayPicker() {
         onChange={ (_event, dayIndex: number) => selectDay(dayIndex) }
         variant="fullWidth"
         aria-label="Day of the week"
-        // A segmented control: the open day sits on a raised pill that slides between days
-        sx={ {
-          minHeight: 40, p: 0.5, borderRadius: '14px', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
+        // A segmented control like the app's others: the open day sits on a raised pill that slides between days
+        sx={ (theme) => ({
+          minHeight: 40, p: '3px', borderRadius: '12px', bgcolor: getSegmentStyle(theme.palette.mode).track,
           '& .MuiTabs-indicator': {
-            top: 4, bottom: 4, height: 'auto', borderRadius: '10px', bgcolor: 'action.selected', zIndex: 0,
-            transition: 'left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+            top: 3, bottom: 3, height: 'auto', borderRadius: '9px', zIndex: 0,
+            bgcolor: getSegmentStyle(theme.palette.mode).thumb, boxShadow: getSegmentStyle(theme.palette.mode).thumbShadow,
+            transition: 'left 240ms cubic-bezier(0.2, 0.8, 0.2, 1), width 240ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           },
-        } }
+        }) }
       >
         { /* Shown Monday first; a day's index is still its place in the Sunday-first list the store uses */ }
         { WEEK_ORDER.map((day) => {

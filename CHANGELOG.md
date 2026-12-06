@@ -4,8 +4,10 @@ What changed in each version of SevenSleep, newest first. Patches are listed und
 version. Anything older is in the [git history](https://github.com/jalen-cheng/sevensleep/commits/main).
 
 ## 3.27
-- On a phone, with the bed on, tap the left half of the Temperature page to lower the target a step and the right half to raise it.
-- Minor UI changes: a frosted tab bar with filled icons for the open tab, the week as a segmented control on Schedules, grouped lists on Data and Status, softer cards, and pages that fade in.
+- On a phone, with the bed on, tap the left half of the Temperature page to lower the target a step and the right half to raise it. A faint − and + mark the edges, and each tap shows a brief −1 or +1.
+- Schedules: each step of the night has its name above its controls, so times like 10:30 PM show in full on a small phone, and the Wake heading says when the bed turns off.
+- Settings: choices like Left / Right / Both sit under their name at full width, and the sleep tracker's progress is one status line (e.g. "Fitted to Apple Health · 8 nights") with the details behind its "i".
+- Minor UI changes: a frosted tab bar with filled icons for the open tab, segmented controls with a raised chosen segment (the week on Schedules among them), grouped lists on Data and Status, softer cards, larger page titles, and pages that fade in.
 
 ## 3.26
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.

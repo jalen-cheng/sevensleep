@@ -1,5 +1,4 @@
 /* eslint-disable react/no-multi-comp */
-import { Typography } from '@mui/material';
 import { PropsWithChildren } from 'react';
 import { DeepPartial } from 'ts-essentials';
 import { Box, Switch } from '@mui/material';
@@ -8,6 +7,7 @@ import { Version } from '@api/deviceStatusSchema.ts';
 import { Settings } from '@api/settingsSchema.ts';
 import { useAppStore } from '@state/appStore.tsx';
 import SideControl from '@components/SideControl.tsx';
+import StatusTag from '@components/StatusTag.tsx';
 import Section from '../Section.tsx';
 import SettingRow from '../SettingRow.tsx';
 import SettingToggle from '../SettingToggle.tsx';
@@ -47,12 +47,15 @@ export default function DeviceSettingsSection({ updateSettings }: DeviceSettings
   return (
     <Section title="General" startsOpen>
       <Group>
-        <SettingRow label="This device controls" info={ SIDE_INFO }><SideControl/></SettingRow>
-        { settings?.autopilot.enabled && (
-          <Typography variant="caption" sx={ { display: 'block', mt: 0.5, color: 'text.secondary' } }>
-            The autopilot is on and needs Both. Picking Left or Right switches it off.
-          </Typography>
-        ) }
+        <SettingRow
+          label="This device controls"
+          info={ SIDE_INFO }
+          // One line, not a paragraph: what picking a single side would do while the autopilot is on
+          caption={ settings?.autopilot.enabled && <StatusTag tone="info" label="Autopilot on · a single side turns it off"/> }
+          isStacked
+        >
+          <SideControl/>
+        </SettingRow>
       </Group>
       <Group>
         <TemperatureFormatSelector settings={ settings } updateSettings={ updateSettings }/>

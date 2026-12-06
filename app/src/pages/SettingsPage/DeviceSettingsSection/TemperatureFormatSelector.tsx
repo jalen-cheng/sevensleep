@@ -1,5 +1,3 @@
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { DeepPartial } from 'ts-essentials';
@@ -8,6 +6,7 @@ import { Settings } from '@api/settingsSchema.ts';
 import { useAppStore } from '@state/appStore.tsx';
 import { TEMPERATURES } from '@api/settingsSchema.ts';
 import { DEFAULT_TEMPERATURE_FORMAT } from '@lib/temperatureConversions.ts';
+import SettingRow from '../SettingRow.tsx';
 
 type TemperatureFormatSelectorProps = {
   settings?: Settings
@@ -32,8 +31,7 @@ export default function TemperatureFormatSelector({
   };
 
   return (
-    <Box sx={ { minWidth: 0 } }>
-      <Typography variant="body2" sx={ { fontWeight: 500, mb: 1 } }>Temperature shown as</Typography>
+    <SettingRow label="Temperature shown as" isStacked>
       <ToggleButtonGroup
         disabled={ isUpdating }
         color='primary'
@@ -41,7 +39,7 @@ export default function TemperatureFormatSelector({
         exclusive
         onChange={ handleChange }
         aria-label="Temperature format"
-        sx={ { width: '100%', '& .MuiToggleButton-root': { flex: 1, px: 1, textTransform: 'capitalize', whiteSpace: 'nowrap' } } }
+        sx={ { '& .MuiToggleButton-root': { textTransform: 'capitalize' } } }
       >
         { TEMPERATURES.map((format) => (
           <ToggleButton value={ format } key={ format }>
@@ -49,6 +47,6 @@ export default function TemperatureFormatSelector({
           </ToggleButton>
         )) }
       </ToggleButtonGroup>
-    </Box>
+    </SettingRow>
   );
 }

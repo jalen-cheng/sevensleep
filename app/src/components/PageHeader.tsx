@@ -14,7 +14,7 @@ type PageHeaderProps = {
 export default function PageHeader({ title, children, showStatusOnPhone }: PageHeaderProps) {
   return (
     <Box sx={ { width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 } }>
-      <Typography variant="h2" component="h1" sx={ { fontSize: { xs: 27, md: 30 } } }>{ title }</Typography>
+      <Typography variant="h2" component="h1" sx={ { fontSize: { xs: 30, md: 32 } } }>{ title }</Typography>
       { children }
       { showStatusOnPhone && <Box sx={ { display: 'flex', [FLOATING_STATUS_QUERY]: { display: 'none' } } }><StatusLink/></Box> }
     </Box>

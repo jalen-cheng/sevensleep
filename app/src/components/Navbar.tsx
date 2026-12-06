@@ -102,12 +102,16 @@ export default function Navbar() {
                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
                   color: isActive ? 'text.primary' : 'text.secondary', transition: 'color 150ms ease',
                   WebkitTapHighlightColor: 'transparent', '& .MuiSvgIcon-root': { fontSize: 22 },
+                  // The pill gives a little under the finger
+                  '&:active .nav-pill': { transform: 'scale(0.92)' },
                 } }
               >
                 <Box
+                  className="nav-pill"
                   sx={ {
                     display: 'grid', placeItems: 'center', width: 56, height: 30, borderRadius: '15px',
-                    bgcolor: isActive ? 'action.selected' : 'transparent', transition: 'background-color 200ms ease',
+                    bgcolor: isActive ? 'action.selected' : 'transparent',
+                    transition: 'background-color 200ms ease, transform 140ms ease',
                   } }
                 >
                   { navigationIcon(route, isActive ? activeIcon : icon) }

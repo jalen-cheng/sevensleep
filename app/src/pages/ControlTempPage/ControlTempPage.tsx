@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, IconButton, Skeleton, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
@@ -11,6 +11,7 @@ import AnalyzeSleepPrompt from './AnalyzeSleepPrompt.tsx';
 import AutopilotNotice from './AutopilotNotice.tsx';
 import PrimingNotification from './PrimingNotification.tsx';
 import Slider from './Slider.tsx';
+import TapStepFeedback, { TapStepPulse } from './TapStepFeedback.tsx';
 import WaterNotification from './WaterNotification.tsx';
 import { useAppStore } from '@state/appStore.tsx';
 import { useControlTempStore } from './controlTempStore.tsx';
@@ -44,6 +45,9 @@ export default function ControlTempPage() {
   // and a tap on the right half steps it up
   const isTapStepTarget = isPhone && isOn && !isPending && !isError && !isUpdating && !isInAwayMode;
   const turnOn = () => { if (!power.disabled) power.setPower(true); };
+  // The latest tap-to-step, shown briefly where it landed so each tap visibly registers
+  const [tapPulse, setTapPulse] = useState<TapStepPulse | null>(null);
+  const tapCount = useRef(0);
 
   // A press on the page turns an off side on (the dial included), or on a phone steps an on side's
   // target. Presses on the page's own buttons, links, fields and dialogs keep their own meaning.
@@ -56,7 +60,10 @@ export default function ControlTempPage() {
       return;
     }
     if (isTapStepTarget && !pressed.closest(TAP_STEP_IGNORED_SELECTOR)) {
-      targetTemperature.stepTargetTemperature(getTapStep(event.clientX, window.innerWidth));
+      const step = getTapStep(event.clientX, window.innerWidth);
+      targetTemperature.stepTargetTemperature(step);
+      tapCount.current += 1;
+      setTapPulse({ id: tapCount.current, step, clientX: event.clientX, clientY: event.clientY });
     }
   };
   const isPressTarget = isTurnOnTarget || isTapStepTarget;
@@ -103,6 +110,7 @@ export default function ControlTempPage() {
         { /* On a phone the power button sits in line with the heading */ }
         <Box sx={ { display: { xs: 'flex', sm: 'none' } } }>{ powerButton }</Box>
       </PageHeader>
+      <TapStepFeedback isActive={ isTapStepTarget } pulse={ tapPulse }/>
       { /* The space outside the page's column, up to the navigation, takes the same presses */ }
       { isPressTarget && (
         // A press on it reaches the page's own handler above, so it has none of its own

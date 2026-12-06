@@ -9,7 +9,7 @@ type SectionProps = PropsWithChildren<{ title?: string; startsOpen?: boolean }>;
 // A page whose sections fold down to their titles wraps them in this with `true`
 export const FoldingSectionsContext = createContext(false);
 
-const cardSx = { width: '100%', minWidth: 0, overflowWrap: 'anywhere', borderRadius: '16px', bgcolor: 'background.paper' };
+const cardSx = { width: '100%', minWidth: 0, overflowWrap: 'anywhere', borderRadius: '18px', bgcolor: 'background.paper' };
 const contentSx = { p: { xs: 2, sm: 2.5 }, '&:last-child': { pb: { xs: 2, sm: 2.5 } } };
 
 // A group of settings under its name. On a page of folding sections it is a card that shows
@@ -55,13 +55,15 @@ export default function Section({ title, startsOpen = false, children }: Section
         <ExpandMoreIcon
           aria-hidden
           sx={ {
-            color: 'text.secondary', transition: 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+            fontSize: 20, p: '3px', boxSizing: 'content-box', borderRadius: '50%', bgcolor: 'action.hover',
+            color: 'text.secondary', transition: 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
             transform: isOpen ? 'rotate(180deg)' : 'none',
           } }
         />
       </ButtonBase>
       <Collapse in={ isOpen } id={ contentId } unmountOnExit>
-        <CardContent sx={ { ...contentSx, pt: { xs: 0.5, sm: 0.5 } } }>
+        { /* A hairline between the title and what it opens */ }
+        <CardContent sx={ { ...contentSx, borderTop: '1px solid', borderColor: 'divider', pt: { xs: 2, sm: 2.25 } } }>
           { children }
         </CardContent>
       </Collapse>

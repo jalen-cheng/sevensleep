@@ -11,80 +11,84 @@ import { useAppStore } from '@state/appStore.tsx';
 import InfoTip from '@components/InfoTip.tsx';
 import { useScheduleStore } from './scheduleStore.tsx';
 import { widePressTarget } from '@lib/pressTarget.ts';
-import { NARROW_PHONE_QUERY, TemperatureSelect, TimeField } from './ScheduleFields.tsx';
+import { TemperatureSelect, TimeField } from './ScheduleFields.tsx';
 import AlarmOptionsDialog from './AlarmOptionsDialog.tsx';
 import { OFF_AFTER_ALARM_MINUTES, offTimeAfterAlarm } from '@api/automaticOffTime.ts';
 import { getTemperatureColor } from '@lib/temperatureConversions.ts';
 import { findChangeProblem, findNewChangeTime, isNightLengthValid, minutesBetween } from './scheduleValidation.ts';
 
 const NEW_CHANGE_TEMPERATURE_F = 70;
-// Wide enough for the longest label ("Bed on") so every row's controls start at the same place
-const ROW_LABEL_WIDTH_PX = 52;
 // The line down the left of the night, and the dots on it
-const RAIL_GUTTER_PX = 12;
+const RAIL_GUTTER_PX = 14;
 // Buttons inside a row are smaller than the app's usual 44 px so a row fits a narrow phone
 const ROW_BUTTON_PX = 32;
 const MAIN_DOT_PX = 14;
 const CHANGE_DOT_PX = 9;
+// Every row's controls are this tall, and the dot sits level with their middle
+const CONTROL_HEIGHT_PX = 40;
+const HEADING_HEIGHT_PX = 22;
 
 const rowButtonSx = { p: 0.25, minWidth: ROW_BUTTON_PX, minHeight: ROW_BUTTON_PX };
 
 const formatClockTime = (time: Time) => moment(time, 'HH:mm').format('h:mm A');
 
 type NightRowProps = PropsWithChildren<{
-  // What the row is, e.g. "Bed on". Left empty for the temperature changes after the first
-  label?: string;
-  // Detail worth having but not worth a line of its own; shown from an "i" beside the controls
-  info?: string;
+  // What the row is, e.g. "Bed on", in small capitals above its controls. Left out for the
+  // temperature changes, which are plainly part of the night
+  heading?: string;
+  // A short note at the right of the heading, e.g. when the bed turns off
+  headingNote?: string;
   // Something wrong with this row, shown under it
   error?: string;
   // The colour of this row's dot on the line down the left. No dot when left out.
   dotColor?: string;
-  // The night's main events (bed on, alarm, bed off) get a larger, hollow dot
+  // The night's main events (bed on, wake) get a larger, hollow dot
   isMainEvent?: boolean;
 }>;
 
-// One line of the night: a dot on the line down the left, what it is, and its controls beside
-// it. Kept to a single line so the whole night fits on a phone screen.
-const NightRow = ({ label, info, error, dotColor, isMainEvent, children }: NightRowProps) => {
+// One step of the night: a dot on the line down the left, an optional heading, and its controls
+// on a line of their own under it. The controls get the row's full width, so a time like
+// "10:30 p.m." and the buttons beside it fit whole on a 360px phone.
+const NightRow = ({ heading, headingNote, error, dotColor, isMainEvent, children }: NightRowProps) => {
   const dotSize = isMainEvent ? MAIN_DOT_PX : CHANGE_DOT_PX;
+  const headingHeight = heading ? HEADING_HEIGHT_PX : 0;
   return (
     <Box sx={ { position: 'relative' } }>
       { dotColor && (
         <Box
           aria-hidden
           sx={ {
-            // Centred on the line, which runs down the middle of the gutter's left edge
-            position: 'absolute', left: -RAIL_GUTTER_PX - dotSize / 2 + 1, top: 20 - dotSize / 2,
+            // Centred on the line, level with the middle of the row's controls
+            position: 'absolute', left: -RAIL_GUTTER_PX - dotSize / 2 + 1, top: headingHeight + CONTROL_HEIGHT_PX / 2 - dotSize / 2,
             width: dotSize, height: dotSize, borderRadius: '50%',
             bgcolor: isMainEvent ? 'background.paper' : dotColor, border: isMainEvent ? '2px solid' : 'none', borderColor: dotColor,
+            boxShadow: (theme) => `0 0 0 3px ${theme.palette.background.paper}`,
           } }
         />
       ) }
-      <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.75, minHeight: 40, [NARROW_PHONE_QUERY]: { gap: 0.5 } } }>
-        <Typography
-          variant="body2"
-          sx={ { width: ROW_LABEL_WIDTH_PX, flexShrink: 0, color: 'text.secondary', whiteSpace: 'nowrap', [NARROW_PHONE_QUERY]: { width: 44 } } }
-        >
-          { label }
-        </Typography>
-        <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.75, flex: 1, minWidth: 0, [NARROW_PHONE_QUERY]: { gap: 0.5 } } }>
-          { children }
-          { info && <InfoTip text={ info }/> }
+      { heading && (
+        <Box sx={ { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, height: HEADING_HEIGHT_PX } }>
+          <Typography
+            component="h3"
+            sx={ { fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'text.secondary' } }
+          >
+            { heading }
+          </Typography>
+          { headingNote && (
+            <Typography variant="caption" sx={ { color: 'text.secondary', whiteSpace: 'nowrap' } }>{ headingNote }</Typography>
+          ) }
         </Box>
-      </Box>
-      { error && (
-        <Typography variant="caption" color="error" sx={ { display: 'block', ml: `${ROW_LABEL_WIDTH_PX + 8}px` } }>{ error }</Typography>
       ) }
+      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, minHeight: CONTROL_HEIGHT_PX } }>{ children }</Box>
+      { error && <Typography variant="caption" color="error" sx={ { display: 'block', mt: 0.25 } }>{ error }</Typography> }
     </Box>
   );
 };
 
-
-// One night, top to bottom in the order it happens: bedtime, temperature changes and wake-up.
-// One line each, joined by a line down the left whose dots take the colour of each temperature.
-// There is no off time to choose: the bed turns off OFF_AFTER_ALARM_MINUTES after wake-up. The
-// wake-up time is the alarm's time; the button beside it says whether the
+// One night, top to bottom in the order it happens: bedtime, temperature changes and wake-up,
+// joined by a line down the left whose dots take the colour of each temperature. There is no
+// off time to choose: the bed turns off OFF_AFTER_ALARM_MINUTES after wake-up, which the Wake
+// heading notes. The wake-up time is the alarm's time; the button beside it says whether the
 // alarm vibrates and opens everything else about it.
 type NightTimelineProps = {
   // Saves the night being edited
@@ -145,15 +149,15 @@ export default function NightTimeline({ onSave }: NightTimelineProps) {
   };
 
   return (
-    <Paper sx={ { p: { xs: 1.5, sm: 2.5 }, width: '100%', borderRadius: '16px' } }>
+    <Paper sx={ { p: { xs: 2, sm: 2.5 }, width: '100%', borderRadius: '20px' } }>
       <Box
         sx={ {
-          display: 'flex', flexDirection: 'column', gap: 0.75,
+          display: 'flex', flexDirection: 'column', gap: 1.25,
           // The line the dots sit on
           ml: 0.5, pl: `${RAIL_GUTTER_PX}px`, borderLeft: '2px solid', borderColor: 'divider',
         } }
       >
-        <NightRow label="Bed on" dotColor={ getTemperatureColor(power.onTemperature) } isMainEvent>
+        <NightRow heading="Bed on" dotColor={ getTemperatureColor(power.onTemperature) } isMainEvent>
           <TimeField label="Bedtime" value={ power.on } onChange={ (on) => updateSelectedSchedule({ power: { on } }) } disabled={ disabled }/>
           <TemperatureSelect
             label="Bedtime temperature"
@@ -167,7 +171,7 @@ export default function NightTimeline({ onSave }: NightTimelineProps) {
           <NightRow
             // Keyed by position, so a row keeps focus while its time is typed
             key={ changeIndex }
-            label={ changeIndex === 0 ? 'Then' : undefined }
+            heading={ changeIndex === 0 ? 'Then' : undefined }
             dotColor={ getTemperatureColor(temperatureF) }
             error={ describeChangeProblem(time) }
           >
@@ -189,7 +193,7 @@ export default function NightTimeline({ onSave }: NightTimelineProps) {
               onClick={ () => removeChange(time) }
               disabled={ disabled }
               aria-label="Remove this change"
-              sx={ { ...rowButtonSx, color: 'text.secondary', ...widePressTarget(4), [NARROW_PHONE_QUERY]: { mr: -0.75 } } }
+              sx={ { ...rowButtonSx, color: 'text.secondary', ...widePressTarget(4) } }
             >
               <CloseIcon sx={ { fontSize: 18 } }/>
             </IconButton>
@@ -203,14 +207,21 @@ export default function NightTimeline({ onSave }: NightTimelineProps) {
             startIcon={ <AddIcon/> }
             onClick={ addChange }
             disabled={ disabled || !newChangeTime }
-            sx={ { ml: -0.5, color: 'text.secondary' } }
+            // A dashed outline where the next change would go
+            sx={ {
+              flex: 1, minHeight: 36, justifyContent: 'flex-start', color: 'text.secondary',
+              border: '1px dashed', borderColor: 'divider', borderRadius: '10px',
+              '&:hover': { borderColor: 'text.disabled', bgcolor: 'action.hover' },
+            } }
           >
             Add a change
           </Button>
         </NightRow>
 
         <NightRow
-          label="Wake"
+          heading="Wake"
+          // There is no off time to choose, so it is said here instead
+          headingNote={ `Bed off ${formatClockTime(power.off)}` }
           dotColor={ alarm.enabled ? 'warning.main' : 'text.disabled' }
           isMainEvent
           error={ isNightValid ? undefined : '1 to 23 hours after Bed on' }
@@ -230,14 +241,13 @@ export default function NightTimeline({ onSave }: NightTimelineProps) {
             aria-label="Alarm options"
             startIcon={ alarm.enabled ? <AlarmIcon sx={ { color: 'warning.main' } }/> : <AlarmOffIcon/> }
             sx={ {
-              whiteSpace: 'nowrap', flexShrink: 0, color: alarm.enabled ? 'text.primary' : 'text.secondary',
-              // Too narrow for the bell and the words: the words stay
-              [NARROW_PHONE_QUERY]: { px: 1, minWidth: 0, '& .MuiButton-startIcon': { display: 'none' } },
+              whiteSpace: 'nowrap', flexShrink: 0, minHeight: CONTROL_HEIGHT_PX,
+              color: alarm.enabled ? 'text.primary' : 'text.secondary',
             } }
           >
             { alarm.enabled ? 'Alarm on' : 'Alarm off' }
           </Button>
-          <InfoTip text={ `The bed turns off at ${formatClockTime(power.off)}, ${OFF_AFTER_ALARM_MINUTES} minutes after this.` }/>
+          <InfoTip text={ `The bed turns off ${OFF_AFTER_ALARM_MINUTES} minutes after you wake, so there is no off time to set.` }/>
         </NightRow>
       </Box>
       <AlarmOptionsDialog open={ areAlarmOptionsOpen } onClose={ () => setAreAlarmOptionsOpen(false) } onSave={ onSave }/>
