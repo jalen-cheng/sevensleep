@@ -6,7 +6,7 @@ import styles from './Slider.module.scss';
 import TemperatureLabel from './TemperatureLabel.tsx';
 import NextSwitch from './NextSwitch.tsx';
 import { useControlTempStore } from './controlTempStore.tsx';
-import { useTargetTemperature } from './useTargetTemperature.ts';
+import { TargetTemperatureControls } from './useTargetTemperature.ts';
 import { useTheme } from '@mui/material/styles';
 import { useResizeDetector } from 'react-resize-detector';
 import { useSettings } from '@api/settings.ts';
@@ -19,7 +19,8 @@ type SliderProps = {
   isOn: boolean;
   currentTargetTemp: number;
   currentTemperatureF: number;
-  refetch: () => Promise<unknown>;
+  // Shared with the page, which steps the same target from taps beside the dial on a phone
+  targetTemperature: TargetTemperatureControls;
 }
 
 // The row across the open bottom of the dial, below where the arc stops: the labels for the two
@@ -29,12 +30,12 @@ const rangeLabelSx = { ...FOOT_ROW, lineHeight: `${FOOT_ROW.height}px`, color: '
 // How far each arrow key moves the target, in steps of the display unit
 const KEY_STEPS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
 
-export default function Slider({ isOn, currentTargetTemp, refetch, currentTemperatureF }: SliderProps) {
+export default function Slider({ isOn, currentTargetTemp, currentTemperatureF, targetTemperature }: SliderProps) {
   const deviceStatus = useControlTempStore(state => state.deviceStatus);
   const { isUpdating, side } = useAppStore();
   const { data: settings } = useSettings();
   const temperatureFormat = useTemperatureFormat();
-  const { previewTargetTemperature, commitTargetTemperature, stepTargetTemperature } = useTargetTemperature(refetch);
+  const { previewTargetTemperature, commitTargetTemperature, stepTargetTemperature } = targetTemperature;
   const isInAwayMode = settings?.[side]?.awayMode;
   const disabled = Boolean(isUpdating || isInAwayMode || !isOn);
   const { width, ref } = useResizeDetector();

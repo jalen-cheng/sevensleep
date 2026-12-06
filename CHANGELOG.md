@@ -3,6 +3,10 @@
 What changed in each version of SevenSleep, newest first. Patches are listed under their
 version. Anything older is in the [git history](https://github.com/jalen-cheng/sevensleep/commits/main).
 
+## 3.27
+- On a phone, with the bed on, tap the left half of the Temperature page to lower the target a step and the right half to raise it.
+- Minor UI changes: a frosted tab bar with filled icons for the open tab, the week as a segmented control on Schedules, grouped lists on Data and Status, softer cards, and pages that fade in.
+
 ## 3.26
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.
 - The "Send sleep to SevenSleep" Shortcut asks only for the Pod's address when it is added, not the home Wi-Fi's name.

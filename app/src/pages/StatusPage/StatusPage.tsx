@@ -37,7 +37,7 @@ export default function StatusPage() {
             fontVariantNumeric: 'tabular-nums',
             overflowWrap: 'anywhere'
           } }>
-          Updated at: { formatted }
+          Updated { formatted }
         </Typography>
       </Box>
       <ErrorBoundary componentName="Device info">
@@ -45,25 +45,33 @@ export default function StatusPage() {
           <DeviceInfo settings={ settings } updateSettings={ updateSettings }/>
         </Section>
       </ErrorBoundary>
-      { isLoading && <CircularProgress /> }
+      { isLoading && <CircularProgress size={ 24 } sx={ { mx: 'auto', my: 2 } }/> }
 
       {
         data && (
-          <Box
-            component="ul"
-            aria-label="Service status"
-            sx={ { listStyle: 'none', m: 0, p: 0, borderTop: '1px solid', borderColor: 'divider' } }
-          >
-            {
-              // @ts-expect-error
-              Object.keys(data).map((job: ServerStatusKey) => (
-                <StatusRow
-                  key={ job }
-                  job={ job }
-                  statusInfo={ data[job] as StatusInfo }
-                />
-              ))
-            }
+          <Box component="section" aria-labelledby="services-heading">
+            <Typography id="services-heading" component="h2" variant="h6" sx={ { fontSize: 15, mb: 1, px: 0.5 } }>Services</Typography>
+            { /* The services as one grouped card, a row each */ }
+            <Box
+              component="ul"
+              aria-label="Service status"
+              sx={ {
+                listStyle: 'none', m: 0, p: 0, border: '1px solid', borderColor: 'divider', borderRadius: '16px',
+                bgcolor: 'background.paper', overflow: 'hidden',
+                '& > li': { px: { xs: 2, sm: 2.5 } }, '& > li:last-of-type': { borderBottom: 0 },
+              } }
+            >
+              {
+                // @ts-expect-error
+                Object.keys(data).map((job: ServerStatusKey) => (
+                  <StatusRow
+                    key={ job }
+                    job={ job }
+                    statusInfo={ data[job] as StatusInfo }
+                  />
+                ))
+              }
+            </Box>
           </Box>
         )
 

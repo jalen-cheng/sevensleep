@@ -1,5 +1,6 @@
 import { MouseEvent, useEffect } from 'react';
-import { Alert, Box, Button, IconButton, Paper, Skeleton } from '@mui/material';
+import { Alert, Box, Button, IconButton, Skeleton, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 import AlarmDismissal from './AlarmDismissal.tsx';
 import AwayNotification from './AwayNotification.tsx';
@@ -14,6 +15,8 @@ import WaterNotification from './WaterNotification.tsx';
 import { useAppStore } from '@state/appStore.tsx';
 import { useControlTempStore } from './controlTempStore.tsx';
 import { usePowerToggle } from './usePowerToggle.ts';
+import { useTargetTemperature } from './useTargetTemperature.ts';
+import { TAP_STEP_IGNORED_SELECTOR, getTapStep } from './tapStep.ts';
 import { useDeviceStatus } from '@api/deviceStatus';
 import { useSettings } from '@api/settings.ts';
 
@@ -31,16 +34,32 @@ export default function ControlTempPage() {
   const isOn = (isUpdating ? requestedIsOn : undefined) ?? sideStatus?.isOn ?? false;
 
   const power = usePowerToggle(sideStatus !== undefined, refetch);
+  // One instance for the page and the dial, so taps, keys and drags share a single pending send
+  const targetTemperature = useTargetTemperature(refetch);
+  const isPhone = useMediaQuery(useTheme().breakpoints.down('md'));
+  const isInAwayMode = Boolean(settings?.[side]?.awayMode);
   // While the side is off the whole page beside the navigation is the button that turns it on
   const isTurnOnTarget = !isOn && !isPending && !isError && power.canToggle;
+  // On a phone while the side is on, a tap on the left half of the screen steps the target down
+  // and a tap on the right half steps it up
+  const isTapStepTarget = isPhone && isOn && !isPending && !isError && !isUpdating && !isInAwayMode;
   const turnOn = () => { if (!power.disabled) power.setPower(true); };
-  // A press on the page, the dial included, turns the side on, unless it landed on a button or link of its own
-  const turnOnFromPage = (event: MouseEvent<HTMLElement>) => {
+
+  // A press on the page turns an off side on (the dial included), or on a phone steps an on side's
+  // target. Presses on the page's own buttons, links, fields and dialogs keep their own meaning.
+  const handlePagePress = (event: MouseEvent<HTMLElement>) => {
     const pressed = event.target as HTMLElement;
     // A dialog opened from this page is drawn elsewhere in the document but still reports its presses here
     if (!event.currentTarget.contains(pressed)) return;
-    if (!pressed.closest('button, a')) turnOn();
+    if (isTurnOnTarget) {
+      if (!pressed.closest('button, a')) turnOn();
+      return;
+    }
+    if (isTapStepTarget && !pressed.closest(TAP_STEP_IGNORED_SELECTOR)) {
+      targetTemperature.stepTargetTemperature(getTapStep(event.clientX, window.innerWidth));
+    }
   };
+  const isPressTarget = isTurnOnTarget || isTapStepTarget;
 
   useEffect(() => { refetch(); }, [side, refetch]);
   const hasPendingEdit = useControlTempStore(state => state.hasPendingEdit);
@@ -68,9 +87,11 @@ export default function ControlTempPage() {
 
   return (
     <PageContainer
-      containerProps={ { onClick: isTurnOnTarget ? turnOnFromPage : undefined } }
+      containerProps={ { onClick: isPressTarget ? handlePagePress : undefined } }
       sx={ {
         gap: 2,
+        // Quick repeated taps step the temperature, so they must not zoom the page or select text
+        ...(isTapStepTarget && { touchAction: 'manipulation', userSelect: 'none', WebkitTapHighlightColor: 'transparent' }),
         // Above the layer that takes presses on the empty space around the page
         position: 'relative', zIndex: 1, cursor: isTurnOnTarget && !power.disabled ? 'pointer' : undefined,
         // On a phone the page fills the screen above the navigation bar, so the dial can sit in
@@ -82,20 +103,25 @@ export default function ControlTempPage() {
         { /* On a phone the power button sits in line with the heading */ }
         <Box sx={ { display: { xs: 'flex', sm: 'none' } } }>{ powerButton }</Box>
       </PageHeader>
-      { /* The space outside the page's column, up to the navigation, turns an off side on too */ }
-      { isTurnOnTarget && (
+      { /* The space outside the page's column, up to the navigation, takes the same presses */ }
+      { isPressTarget && (
         // A press on it reaches the page's own handler above, so it has none of its own
         <Box
           aria-hidden
-          sx={ { position: 'fixed', inset: 0, left: { md: SIDEBAR_WIDTH_PX }, zIndex: -1, cursor: power.disabled ? 'default' : 'pointer' } }
+          sx={ {
+            position: 'fixed', inset: 0, left: { md: SIDEBAR_WIDTH_PX }, zIndex: -1,
+            cursor: isTurnOnTarget && !power.disabled ? 'pointer' : 'default',
+          } }
         />
       ) }
-      <Paper
-        // Off a phone the dial is framed by an outline, with no fill of its own. The power button turns
-        // the side on for the keyboard and screen readers, so the page itself is not a button.
+      <Box
+        // Off a phone the dial is framed by an outline, with no fill or shadow of its own (a plain Box,
+        // so no card styling from the theme reaches it). The power button turns the side on for the
+        // keyboard and screen readers, so the page itself is not a button.
         sx={ {
           px: { xs: 0, sm: 3 }, py: { xs: 1.5, sm: 3 }, overflow: 'hidden', my: { xs: 'auto', md: 0 },
-          bgcolor: 'transparent', borderWidth: { xs: 0, sm: 1 }, borderRadius: { xs: 0, sm: '16px' },
+          bgcolor: 'transparent', boxShadow: 'none',
+          border: { xs: 0, sm: '1px solid' }, borderColor: { sm: 'divider' }, borderRadius: { xs: 0, sm: '16px' },
           ...(isTurnOnTarget && {
             transition: 'border-color 120ms',
             '@media (hover: hover)': { '&:hover': { borderColor: 'text.secondary' } },
@@ -112,7 +138,7 @@ export default function ControlTempPage() {
             <Slider
               isOn={ isOn }
               currentTargetTemp={ sideStatus?.targetTemperatureF ?? 55 }
-              refetch={ refetch }
+              targetTemperature={ targetTemperature }
               currentTemperatureF={ sideStatus?.currentTemperatureF ?? 55 }
             />
           </Box>
@@ -121,7 +147,7 @@ export default function ControlTempPage() {
           <Button fullWidth variant="contained" onClick={ () => refetch() } disabled={ isUpdating }>Reconnect</Button>
         ) }
         { !isPending && !isError && <AutopilotNotice/> }
-      </Paper>
+      </Box>
       <AnalyzeSleepPrompt isOffered={ power.isAnalyzeOffered }/>
       <Box sx={ { display: 'flex', flexDirection: 'column', gap: 1.5 } }>
         { deviceStatus?.isPriming && <PrimingNotification/> }

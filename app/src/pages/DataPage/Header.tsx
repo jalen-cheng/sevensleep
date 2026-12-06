@@ -10,10 +10,18 @@ export default function Header({ title, icon }: HeaderProps) {
 
   return (
     <Box sx={ { display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', mb: 2 } }>
-      <IconButton aria-label="Go back" onClick={ () => navigate(-1) } sx={ { border: '1px solid', borderColor: 'divider' } }>
+      <IconButton
+        aria-label="Go back"
+        onClick={ () => navigate(-1) }
+        sx={ { ml: -1, color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: 'action.hover' } } }
+      >
         <ArrowBackIcon sx={ { fontSize: 19 } }/>
       </IconButton>
-      <Typography variant="h3" component="h1" sx={ { display: 'flex', alignItems: 'center', gap: 1 } }>
+      <Typography
+        variant="h3"
+        component="h1"
+        sx={ { display: 'flex', alignItems: 'center', gap: 1, '& .MuiSvgIcon-root': { color: 'text.secondary' } } }
+      >
         { icon }
         { title }
       </Typography>

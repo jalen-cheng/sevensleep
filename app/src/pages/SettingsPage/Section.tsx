@@ -9,7 +9,7 @@ type SectionProps = PropsWithChildren<{ title?: string; startsOpen?: boolean }>;
 // A page whose sections fold down to their titles wraps them in this with `true`
 export const FoldingSectionsContext = createContext(false);
 
-const cardSx = { width: '100%', minWidth: 0, overflowWrap: 'anywhere', borderRadius: '12px', bgcolor: 'background.paper' };
+const cardSx = { width: '100%', minWidth: 0, overflowWrap: 'anywhere', borderRadius: '16px', bgcolor: 'background.paper' };
 const contentSx = { p: { xs: 2, sm: 2.5 }, '&:last-child': { pb: { xs: 2, sm: 2.5 } } };
 
 // A group of settings under its name. On a page of folding sections it is a card that shows
@@ -46,14 +46,18 @@ export default function Section({ title, startsOpen = false, children }: Section
         aria-controls={ contentId }
         sx={ {
           width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5,
-          px: { xs: 2, sm: 2.5 }, minHeight: 52, textAlign: 'left',
+          px: { xs: 2, sm: 2.5 }, minHeight: 56, textAlign: 'left', transition: 'background-color 150ms ease',
+          '@media (hover: hover)': { '&:hover': { bgcolor: 'action.hover' } },
           '&:focus-visible': { outline: '2px solid', outlineColor: 'text.primary', outlineOffset: -2 },
         } }
       >
         <Typography id={ titleId } component="h2" variant="h6" sx={ { fontSize: 15 } }>{ title }</Typography>
         <ExpandMoreIcon
           aria-hidden
-          sx={ { color: 'text.secondary', transition: 'transform 150ms ease', transform: isOpen ? 'rotate(180deg)' : 'none' } }
+          sx={ {
+            color: 'text.secondary', transition: 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+            transform: isOpen ? 'rotate(180deg)' : 'none',
+          } }
         />
       </ButtonBase>
       <Collapse in={ isOpen } id={ contentId } unmountOnExit>

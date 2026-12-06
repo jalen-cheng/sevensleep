@@ -17,6 +17,8 @@ const wait = (milliseconds: number) => new Promise(resolve => setTimeout(resolve
 // Changes show on screen at once and are sent to the Pod separately, so the controls never
 // lock up while a request is in flight. While an edit is pending, the page does not overwrite
 // it with older values polled from the Pod (see `hasPendingEdit`).
+// The page makes one of these and hands it to the dial, so taps on the page, arrow keys and
+// drags all share one pending send and one debounce timer, and never race each other.
 export function useTargetTemperature(refetch: () => Promise<unknown>) {
   const { side, linkSides } = useAppStore();
   const temperatureFormat = useTemperatureFormat();
@@ -74,3 +76,5 @@ export function useTargetTemperature(refetch: () => Promise<unknown>) {
 
   return { previewTargetTemperature, commitTargetTemperature, stepTargetTemperature };
 }
+
+export type TargetTemperatureControls = ReturnType<typeof useTargetTemperature>;

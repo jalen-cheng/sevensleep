@@ -51,6 +51,10 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
       '::selection': { background: alpha(theme.palette.primary.main, 0.3) },
       ':focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 3 },
       '*': { scrollbarWidth: 'thin', scrollbarColor: `${theme.palette.divider} transparent` },
+      // Each page fades in when it opens. Opacity only: a transform would change where the
+      // Temperature page's fixed press layer is placed.
+      '@keyframes pageEnter': { from: { opacity: 0 } },
+      '#PageContainer': { animation: 'pageEnter 220ms ease-out backwards' },
       '@media (prefers-reduced-motion: reduce)': {
         '*, *::before, *::after': { animation: 'none !important', transition: 'none !important' },
       },
@@ -59,7 +63,12 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
   MuiButton: {
     defaultProps: { disableElevation: true },
     styleOverrides: {
-      root: { borderRadius: 12, padding: '10px 18px', minHeight: 44, transition: 'background-color 150ms ease, border-color 150ms ease' },
+      root: {
+        borderRadius: 12, padding: '10px 18px', minHeight: 44,
+        transition: 'background-color 150ms ease, border-color 150ms ease, transform 120ms ease',
+        // A press gives way slightly under the finger
+        '&:active:not(.Mui-disabled)': { transform: 'scale(0.98)' },
+      },
       sizeSmall: { minHeight: 40, padding: '6px 12px', borderRadius: 10 },
       outlined: ({ theme }) => ({
         borderColor: theme.palette.divider,
@@ -79,7 +88,10 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
     },
   },
   MuiIconButton: { styleOverrides: { root: { borderRadius: 10, minWidth: 44, minHeight: 44 } } },
+  // Surfaces are flat: an edge and no shadow, at every elevation, so no page picks up a fill or a
+  // drop shadow it did not ask for (the Temperature page's dial in particular)
   MuiPaper: {
+    defaultProps: { elevation: 0 },
     styleOverrides: {
       root: ({ theme }) => ({ backgroundImage: 'none', border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }),
     },
@@ -118,6 +130,7 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
       }),
     },
   },
+  MuiCard: { styleOverrides: { root: { borderRadius: 16 } } },
   MuiCardContent: { styleOverrides: { root: { padding: 20, '&:last-child': { paddingBottom: 20 } } } },
   // A small square switch: a dark slot that turns to the accent, with a square knob
   MuiSwitch: {
