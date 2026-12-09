@@ -3,6 +3,14 @@
 What changed in each version of SevenSleep, newest first. Patches are listed under their
 version. Anything older is in the [git history](https://github.com/jalen-cheng/sevensleep/commits/main).
 
+## 3.27
+- On a phone, with the bed on, tap the left half of the Temperature page to lower the target a step and the right half to raise it. A faint − and + mark the edges, and each tap shows a brief −1 or +1.
+- Schedules: each step of the night has its name above its controls, so times like 10:30 PM show in full on a small phone, and the Wake heading says when the bed turns off.
+- Settings: choices like Left / Right / Both sit under their name at full width, and the sleep tracker's progress is one status line (e.g. "Fitted to Apple Health · 8 nights") with the details behind its "i".
+- iPhone Shortcuts default to the Tailscale address (`http://sevensleep:3000`) instead of `sevensleep.local`, so they work both at home and away without `.local` DNS timeouts or Wi-Fi switching.
+- Docs: real-night sleep and wake detection accuracy on Pod 5 (`n = 14` against Apple Health), with a 14-night error chart in `docs/AUTOPILOT.md`.
+- Minor UI changes: a frosted tab bar with filled icons for the open tab, segmented controls with a raised chosen segment (the week on Schedules among them), grouped lists on Data and Status, softer cards, larger page titles, and pages that fade in.
+
 ## 3.26
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.
 - The "Send sleep to SevenSleep" Shortcut asks only for the Pod's address when it is added, not the home Wi-Fi's name.

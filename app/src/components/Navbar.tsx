@@ -1,4 +1,5 @@
 import { Badge, Box, Button, ButtonBase, LinearProgress, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { SIDEBAR_WIDTH_PX } from './pageFrame.ts';
 import { ReactElement } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -40,25 +41,30 @@ export default function Navbar() {
           <Box component="img" src="/sevensleep-logo.png" alt="SevenSleep" sx={ { width: 104, height: 'auto' } }/>
         </Box>
         <Box component="nav" aria-label="Main navigation" sx={ { display: 'flex', flexDirection: 'column', gap: 0.5 } }>
-          { PAGES.map(({ title, route, icon }) => (
-            <Button
-              key={ route }
-              component={ Link }
-              to={ route }
-              startIcon={ navigationIcon(route, icon) }
-              aria-current={ activePage?.route === route ? 'page' : undefined }
-              aria-label={ route === '/settings' && updateAvailable ? 'Settings, update available' : title }
-              sx={ {
-                justifyContent: 'flex-start', px: 1.5, py: 1.15,
-                color: activePage?.route === route ? 'text.primary' : 'text.secondary',
-                bgcolor: activePage?.route === route ? 'action.selected' : 'transparent',
-                '& .MuiButton-startIcon': { mr: 1.5, color: activePage?.route === route ? 'primary.main' : 'text.secondary' },
-                '& .MuiSvgIcon-root': { fontSize: 19 },
-              } }
-            >
-              { title }
-            </Button>
-          )) }
+          { PAGES.map(({ title, route, icon, activeIcon }) => {
+            const isActive = activePage?.route === route;
+            return (
+              <Button
+                key={ route }
+                component={ Link }
+                to={ route }
+                startIcon={ navigationIcon(route, isActive ? activeIcon : icon) }
+                aria-current={ isActive ? 'page' : undefined }
+                aria-label={ route === '/settings' && updateAvailable ? 'Settings, update available' : title }
+                sx={ {
+                  justifyContent: 'flex-start', px: 1.5, py: 1.15, borderRadius: '10px',
+                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? 'text.primary' : 'text.secondary',
+                  bgcolor: isActive ? 'action.selected' : 'transparent',
+                  '&:hover': { bgcolor: isActive ? 'action.selected' : 'action.hover', color: 'text.primary' },
+                  '& .MuiButton-startIcon': { mr: 1.5, color: 'inherit' },
+                  '& .MuiSvgIcon-root': { fontSize: 19 },
+                } }
+              >
+                { title }
+              </Button>
+            );
+          }) }
         </Box>
       </Box>
       { /* The Pod's health, and the way to the Status page: bottom right on a wide screen. A
@@ -74,13 +80,16 @@ export default function Navbar() {
         aria-label="Mobile navigation"
         sx={ {
           display: { xs: 'block', md: 'none' }, position: 'fixed', bottom: 0, left: 0, right: 0,
-          borderTop: '1px solid', borderColor: 'divider', bgcolor: 'background.default', zIndex: 1100,
-          pb: 'env(safe-area-inset-bottom)',
+          borderTop: '1px solid', borderColor: 'divider', zIndex: 1100, pb: 'env(safe-area-inset-bottom)',
+          // Frosted: the page scrolls faintly visible beneath the bar
+          bgcolor: theme => alpha(theme.palette.background.default, 0.84),
+          backdropFilter: 'saturate(180%) blur(16px)', WebkitBackdropFilter: 'saturate(180%) blur(16px)',
         } }
       >
-        { /* Equal columns, each an icon over its name, so the tabs sit at even distances */ }
-        <Box sx={ { display: 'grid', gridTemplateColumns: `repeat(${PAGES.length}, 1fr)`, height: 60 } }>
-          { PAGES.map(({ title, route, icon }) => {
+        { /* Equal columns, each an icon over its name, so the tabs sit at even distances. The open
+             tab's icon is filled and sits on a soft pill. */ }
+        <Box sx={ { display: 'grid', gridTemplateColumns: `repeat(${PAGES.length}, 1fr)`, height: 62 } }>
+          { PAGES.map(({ title, route, icon, activeIcon }) => {
             const isActive = activePage?.route === route;
             return (
               <ButtonBase
@@ -90,12 +99,24 @@ export default function Navbar() {
                 aria-current={ isActive ? 'page' : undefined }
                 aria-label={ route === '/settings' && updateAvailable ? 'Settings, update available' : title }
                 sx={ {
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5px',
-                  color: isActive ? 'text.primary' : 'text.secondary', '& .MuiSvgIcon-root': { fontSize: 22 },
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
+                  color: isActive ? 'text.primary' : 'text.secondary', transition: 'color 150ms ease',
+                  WebkitTapHighlightColor: 'transparent', '& .MuiSvgIcon-root': { fontSize: 22 },
+                  // The pill gives a little under the finger
+                  '&:active .nav-pill': { transform: 'scale(0.92)' },
                 } }
               >
-                { navigationIcon(route, icon) }
-                <Typography component="span" sx={ { fontSize: 10.5, fontWeight: 500, lineHeight: 1 } }>{ title }</Typography>
+                <Box
+                  className="nav-pill"
+                  sx={ {
+                    display: 'grid', placeItems: 'center', width: 56, height: 30, borderRadius: '15px',
+                    bgcolor: isActive ? 'action.selected' : 'transparent',
+                    transition: 'background-color 200ms ease, transform 140ms ease',
+                  } }
+                >
+                  { navigationIcon(route, isActive ? activeIcon : icon) }
+                </Box>
+                <Typography component="span" sx={ { fontSize: 10.5, fontWeight: isActive ? 600 : 500, lineHeight: 1 } }>{ title }</Typography>
               </ButtonBase>
             );
           }) }

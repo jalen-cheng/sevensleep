@@ -96,7 +96,7 @@ export default function SchedulePage() {
 
       { /* The night being edited, and whether its schedule runs at all */ }
       <Box sx={ { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, width: '100%' } }>
-        <Typography component="h2" variant="body1" sx={ { fontWeight: 500, mr: 'auto' } }>{ DAY_NAMES[selectedDay] } night</Typography>
+        <Typography component="h2" variant="h5" sx={ { mr: 'auto' } }>{ DAY_NAMES[selectedDay] } night</Typography>
         { /* Copying is for a saved night, so it waits while there are unsaved changes */ }
         <Tooltip title="Copy this night to other days" describeChild>
           <span>

@@ -8,15 +8,16 @@ sign each on a Mac, into docs/shortcuts under the Shortcut's own name:
     shortcuts sign --mode anyone --input "unsigned/Bed off.shortcut" --output "docs/shortcuts/Bed off.shortcut"
 
 Two of them do what the app cannot: "Send sleep to SevenSleep" reads Apple Health (one run
-sends the last two weeks, so it is tapped now and then at home, not every day), and "Open SevenSleep"
-opens the app from anywhere, connecting Tailscale first when away from home. The other four
-are optional, for Siri and automations: they talk to the Pod at its home address.
+sends the last two weeks, so it is tapped now and then, not every day), and "Open SevenSleep"
+connects Tailscale and opens the app from anywhere. The other four are optional, for Siri and
+automations. All six talk to the Pod over Tailscale (`http://sevensleep:3000`), which works both
+at home and away without `.local` DNS or Wi-Fi switching.
 
-Every Shortcut begins with Text actions holding what differs from one home to the next (the
-Pod's address, the home Wi-Fi's name). They are asked for when the Shortcut is added, so nobody
-has to edit an action. Every action is written the way the Shortcuts editor writes it, taken
-from exported shortcuts: a wrong key or label makes an action import with an empty setting.
-The one exception is Tailscale's Connect, written from Tailscale's published list of actions.
+Every Shortcut begins with a Text action holding the Pod's address, asked for when the Shortcut
+is added, so nobody has to edit an action. Every action is written the way the Shortcuts editor
+writes it, taken from exported shortcuts: a wrong key or label makes an action import with an
+empty setting. The one exception is Tailscale's Connect, written from Tailscale's published list
+of actions.
 """
 
 from pathlib import Path
@@ -24,14 +25,9 @@ import plistlib
 import sys
 import uuid
 
-HOME_ADDRESS = 'http://sevensleep.local'
-TAILSCALE_ADDRESS = 'http://sevensleep:3000'
+POD_ADDRESS = 'http://sevensleep:3000'
 ADDRESS_OUTPUT_NAME = 'Pod address'
-AWAY_ADDRESS_OUTPUT_NAME = 'Pod address away'
-WIFI_OUTPUT_NAME = 'Home Wi-Fi'
-HOME_ADDRESS_QUESTION = "Your Pod's address at home, as you open the app there"
-TAILSCALE_ADDRESS_QUESTION = "Your Pod's address over Tailscale: its Tailscale name, then :3000"
-WIFI_QUESTION = "Your home Wi-Fi's name, exactly as the phone shows it"
+ADDRESS_QUESTION = "Your Pod's Tailscale address: its Tailscale name, then :3000"
 SLEEP_SOURCE_NAME = 'Apple Health'
 # Two days, so a run late in the day still reaches back over last night. Sending a night twice
 # changes nothing on the Pod.
@@ -145,30 +141,6 @@ def notification(body_parts):
     })
 
 
-def network_name(network_uuid):
-    """Get Network Details as the editor leaves it: the name of the Wi-Fi the phone is on."""
-    return action('getwifi', {'UUID': network_uuid})
-
-
-def if_on_wifi(network_uuid, wifi_uuid, group):
-    """If the Wi-Fi the phone is on is the home Wi-Fi asked for when the Shortcut was added."""
-    return action('conditional', {
-        'WFInput': {'Type': 'Variable', 'Variable': variable_input(output_of(network_uuid, 'Network Details'))},
-        'WFCondition': OPERATOR_IS,
-        'WFConditionalActionString': text_with([output_of(wifi_uuid, WIFI_OUTPUT_NAME)]),
-        'GroupingIdentifier': group,
-        'WFControlFlowMode': CONTROL_FLOW_START,
-    })
-
-
-def otherwise(group):
-    return action('conditional', {'GroupingIdentifier': group, 'WFControlFlowMode': CONTROL_FLOW_MIDDLE})
-
-
-def end_if(group):
-    return action('conditional', {'GroupingIdentifier': group, 'WFControlFlowMode': CONTROL_FLOW_END, 'UUID': new_uuid()})
-
-
 def tailscale_connect():
     """Tailscale's own Connect action, then a moment for the connection to be usable. Connecting
     when already connected changes nothing. Not taken from an export: see the note at the top."""
@@ -206,15 +178,14 @@ def iso_date(detail_uuid, property_name, formatted_uuid):
 
 def send_sleep_actions():
     """Finds the Sleep samples of the last two weeks, writes each as "start|end|value" with
-    ISO 8601 times, posts the lines to the Pod and shows its answer as a notification. Away from
-    home the Pod cannot be reached, and Shortcuts says so itself; nothing is lost, since the next
-    run at home sends the same two weeks. Only the address is asked for when it is added."""
+    ISO 8601 times, posts the lines to the Pod over Tailscale and shows its answer as a
+    notification. Only the address is asked for when it is added."""
     address = new_uuid()
     samples, repeat_group, repeat_results = new_uuid(), new_uuid(), new_uuid()
     start, start_iso, end, end_iso, value, line = (new_uuid() for _ in range(6))
     response, message = new_uuid(), new_uuid()
     return [
-        asked_text(ADDRESS_OUTPUT_NAME, HOME_ADDRESS, address),
+        asked_text(ADDRESS_OUTPUT_NAME, POD_ADDRESS, address),
         action('filter.health.quantity', {
             'WFContentItemFilter': {
                 'Value': {
@@ -265,10 +236,10 @@ def send_sleep_actions():
 
 
 def with_address(build_rest):
-    """A Shortcut that begins with the Pod's address at home and then does what
+    """A Shortcut that begins with the Pod's Tailscale address and then does what
     `build_rest(address_uuid)` returns."""
     address = new_uuid()
-    return [asked_text(ADDRESS_OUTPUT_NAME, HOME_ADDRESS, address), *build_rest(address)]
+    return [asked_text(ADDRESS_OUTPUT_NAME, POD_ADDRESS, address), *build_rest(address)]
 
 
 def bed_temperature_actions():
@@ -313,19 +284,12 @@ def bed_off_actions():
 
 
 def open_app_actions():
-    """Opens the app: straight away on the home Wi-Fi, and after connecting Tailscale anywhere else."""
-    home, away, wifi, network, on_wifi = (new_uuid() for _ in range(5))
+    """Connects Tailscale (a no-op if already connected) and opens the app from anywhere."""
+    address = new_uuid()
     return [
-        asked_text(ADDRESS_OUTPUT_NAME, HOME_ADDRESS, home),
-        asked_text(AWAY_ADDRESS_OUTPUT_NAME, TAILSCALE_ADDRESS, away),
-        asked_text(WIFI_OUTPUT_NAME, '', wifi),
-        network_name(network),
-        if_on_wifi(network, wifi, on_wifi),
-        action('openurl', {'WFInput': text_with([output_of(home, ADDRESS_OUTPUT_NAME)]), 'UUID': new_uuid()}),
-        otherwise(on_wifi),
+        asked_text(ADDRESS_OUTPUT_NAME, POD_ADDRESS, address),
         *tailscale_connect(),
-        action('openurl', {'WFInput': text_with([output_of(away, AWAY_ADDRESS_OUTPUT_NAME)]), 'UUID': new_uuid()}),
-        end_if(on_wifi),
+        action('openurl', {'WFInput': text_with([output_of(address, ADDRESS_OUTPUT_NAME)]), 'UUID': new_uuid()}),
     ]
 
 
@@ -341,9 +305,7 @@ SHORTCUTS = {
 
 # What is asked when a Shortcut is added, by the name of the Text action that holds the answer
 QUESTIONS = {
-    ADDRESS_OUTPUT_NAME: HOME_ADDRESS_QUESTION,
-    AWAY_ADDRESS_OUTPUT_NAME: TAILSCALE_ADDRESS_QUESTION,
-    WIFI_OUTPUT_NAME: WIFI_QUESTION,
+    ADDRESS_OUTPUT_NAME: ADDRESS_QUESTION,
 }
 
 

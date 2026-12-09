@@ -13,8 +13,6 @@ import Section from './Section.tsx';
 import SettingRow, { CONTROL_WIDTH_PX } from './SettingRow.tsx';
 
 const SIDES: Side[] = ['left', 'right'];
-// The choices sit closer together on a phone, so three of them fit beside the setting's name
-const choiceSx = { whiteSpace: 'nowrap', px: { xs: 1.5, sm: 2 } };
 const SECONDS_PER_MINUTE = 60;
 // An alarm keeps going until it is dismissed, up to this long
 const ALARM_LENGTH_MINUTES = [10, 15, 20, 30];
@@ -62,7 +60,7 @@ export default function AlarmSection() {
   return (
     <Section title="Alarm">
       <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
-        <SettingRow label="Vibration" info="Ramp up builds to full strength over 40 seconds. Pulses start at full strength.">
+        <SettingRow isStacked label="Vibration" info="Ramp up builds to full strength over 40 seconds. Pulses start at full strength.">
           <ToggleButtonGroup
             exclusive
             size="small"
@@ -73,8 +71,8 @@ export default function AlarmSection() {
             } }
             aria-label="Vibration"
           >
-            <ToggleButton value="rise" sx={ choiceSx }>{ PATTERN_NAMES.rise }</ToggleButton>
-            <ToggleButton value="double" sx={ choiceSx }>{ PATTERN_NAMES.double }</ToggleButton>
+            <ToggleButton value="rise">{ PATTERN_NAMES.rise }</ToggleButton>
+            <ToggleButton value="double">{ PATTERN_NAMES.double }</ToggleButton>
           </ToggleButtonGroup>
         </SettingRow>
 
@@ -93,7 +91,7 @@ export default function AlarmSection() {
             )) }
           </TextField>
         </SettingRow>
-        <SettingRow label="Strength">
+        <SettingRow isStacked label="Strength">
           <ToggleButtonGroup
             exclusive
             size="small"
@@ -105,7 +103,7 @@ export default function AlarmSection() {
             aria-label="Vibration strength"
           >
             { STRENGTH_LEVELS.map(({ name, percent }) => (
-              <ToggleButton key={ percent } value={ percent } sx={ choiceSx }>{ name }</ToggleButton>
+              <ToggleButton key={ percent } value={ percent }>{ name }</ToggleButton>
             )) }
           </ToggleButtonGroup>
         </SettingRow>

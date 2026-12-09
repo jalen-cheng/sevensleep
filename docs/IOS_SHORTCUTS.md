@@ -16,19 +16,19 @@ Two Shortcuts do what the app cannot. Open a link on the iPhone, tap the downloa
 then **Add Shortcut**; each asks once for what differs from one home to the next.
 
 - **[Send sleep to SevenSleep](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Send%20sleep%20to%20SevenSleep.shortcut)** sends last night's sleep from Apple Health, which a web
-  page cannot read. Run it at home; one run sends the last two weeks, so tap it every week or so
-  ([Connections](CONNECTIONS.md#link-apple-health)).
+  page cannot read. One run sends the last two weeks over Tailscale (`http://sevensleep:3000`),
+  so it works at home and away ([Connections](CONNECTIONS.md#link-apple-health)).
 
   > [!WARNING]
   > **IT NEEDS ONE IPHONE SETTING, OR EVERY RUN SENDS NOTHING:** Settings > Apps > Shortcuts >
   > Advanced > **Allow Sharing Large Amounts of Data**.
-- **[Open SevenSleep](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Open%20SevenSleep.shortcut)** opens the app from one icon: straight away on your home Wi-Fi,
-  and after connecting Tailscale anywhere else. It asks for your Pod's address at home
-  (`http://sevensleep.local`), its address over Tailscale (`http://sevensleep:3000`; over
-  Tailscale the port is needed) and your home Wi-Fi's name.
+- **[Open SevenSleep](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Open%20SevenSleep.shortcut)** connects Tailscale (a no-op if already connected) and opens the
+  app at `http://sevensleep:3000`, so one icon works both at home and away without `.local` DNS
+  or Wi-Fi switching.
 
-Four more are optional, for Siri and automations. They talk to the Pod at its home address, so
-they work on your home network:
+Four more are optional, for Siri and automations. They also default to `http://sevensleep:3000`
+so they work anywhere with Tailscale on (or swap in `http://sevensleep.local` at install if you
+only use home Wi-Fi):
 [Bed temperature](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Bed%20temperature.shortcut) (asks for -10 to 10),
 [Bed alarm](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Bed%20alarm.shortcut) (asks for a time),
 [Bed status](https://github.com/jalen-cheng/sevensleep/raw/main/docs/shortcuts/Bed%20status.shortcut) and
@@ -36,10 +36,9 @@ they work on your home network:
 
 They are made by `scripts/build_shortcuts.py` and signed with `shortcuts sign` on a Mac. All six
 were added and run in Xcode's iPhone simulator (iOS 27.2) against a stand-in for the Pod, with
-two exceptions the simulator cannot do. It has no Wi-Fi, so the step that reads the Wi-Fi's name
-in the first two was stood in for by hand. And it cannot install Tailscale, so Open SevenSleep's
+one exception the simulator cannot do: it cannot install Tailscale, so Open SevenSleep's
 Tailscale step, which is written from Tailscale's published list of Shortcuts actions, has not
-run: if it shows as "Unknown Action" on your phone, delete it and add Tailscale's own
+run. If it shows as "Unknown Action" on your phone, delete it and add Tailscale's own
 **Connect** in its place. The sections below build the same things by hand.
 
 ## Which address to put in a shortcut

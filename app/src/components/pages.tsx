@@ -3,15 +3,20 @@ import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import ThermostatOutlinedIcon from '@mui/icons-material/ThermostatOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import ThermostatIcon from '@mui/icons-material/Thermostat';
+import ScheduleIcon from '@mui/icons-material/WatchLater';
+import SettingsIcon from '@mui/icons-material/Settings';
 
-type Page = { title: string; route: string; icon: ReactElement };
+// `activeIcon` is the filled version, shown while the tab is open
+type Page = { title: string; route: string; icon: ReactElement; activeIcon: ReactElement };
 
 // The tabs. The Status page has none: it opens from the "Status" link (see StatusLink.tsx).
 export const PAGES: Page[] = [
-  { title: 'Temperature', route: '/temperature', icon: <ThermostatOutlinedIcon/> },
-  { title: 'Schedules', route: '/schedules', icon: <ScheduleOutlinedIcon/> },
-  { title: 'Data', route: '/data', icon: <BarChartOutlinedIcon/> },
-  { title: 'Settings', route: '/settings', icon: <SettingsOutlinedIcon/> },
+  { title: 'Temperature', route: '/temperature', icon: <ThermostatOutlinedIcon/>, activeIcon: <ThermostatIcon/> },
+  { title: 'Schedules', route: '/schedules', icon: <ScheduleOutlinedIcon/>, activeIcon: <ScheduleIcon/> },
+  { title: 'Data', route: '/data', icon: <BarChartOutlinedIcon/>, activeIcon: <BarChartIcon/> },
+  { title: 'Settings', route: '/settings', icon: <SettingsOutlinedIcon/>, activeIcon: <SettingsIcon/> },
 ];
 
 // The tab a path belongs to, or undefined for a page that has none

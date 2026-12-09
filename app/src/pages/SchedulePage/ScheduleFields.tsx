@@ -31,11 +31,18 @@ export function TimeField({ label, value, onChange, disabled, error, isLarge }: 
       disabled={ disabled }
       error={ error }
       sx={ {
-        // Wider off a phone: some browsers write "a.m." in full and keep their own picker icon
-        width: isLarge ? { xs: 168, sm: 208 } : { xs: 104, sm: 148 }, flexShrink: 0,
-        ...(isLarge ? {} : { [NARROW_PHONE_QUERY]: { width: 86 } }),
-        '& input': { fontWeight: 500, textAlign: 'center', px: 1, ...(isLarge ? { fontSize: 22, py: 1.5 } : {}) },
+        // In a night's row the field takes the room the row has (at least enough for "10:30 p.m."
+        // as some browsers write it), so the time is never cut short on a narrow phone
+        ...(isLarge
+          ? { width: { xs: 168, sm: 208 }, flexShrink: 0 }
+          : { flex: '1 1 0', minWidth: 116, maxWidth: 176, [NARROW_PHONE_QUERY]: { minWidth: 104 } }),
+        '& input': {
+          fontWeight: 600, textAlign: 'center', px: 1, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums',
+          ...(isLarge ? { fontSize: 22, py: 1.5 } : { fontSize: 15 }),
+        },
         '& input::-webkit-calendar-picker-indicator': { display: 'none' },
+        // iOS centres its own time text in a box of its own
+        '& input::-webkit-date-and-time-value': { textAlign: 'center' },
       } }
       slotProps={ {
         htmlInput: {

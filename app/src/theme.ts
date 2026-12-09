@@ -11,20 +11,36 @@ const CONTROL_FONT_SIZE = 14;
 // red for state.
 const DARK_COLORS = {
   background: '#141414', surface: '#1b1b1b', raised: '#262626', line: '#2b2b2b', track: '#3f3f3f',
+  // A segmented control is a recessed track with the chosen segment raised out of it
+  segmentTrack: '#121212', segmentThumb: '#2e2e2e', cardHighlight: 'rgba(255, 255, 255, 0.035)',
   text: '#ececec', mutedText: '#9b9b9b', accent: '#ececec', onAccent: '#141414',
   success: '#6fcf9f', info: '#8ab4f8', warning: '#e0b877', error: '#ef8a8a',
 };
 const LIGHT_COLORS: typeof DARK_COLORS = {
   background: '#f7f7f7', surface: '#ffffff', raised: '#efefef', line: '#e3e3e3', track: '#cfcfcf',
+  segmentTrack: '#efefef', segmentThumb: '#ffffff', cardHighlight: 'rgba(255, 255, 255, 0)',
   text: '#1a1a1a', mutedText: '#6b6b6b', accent: '#1a1a1a', onAccent: '#ffffff',
   success: '#23805b', info: '#3a6fc4', warning: '#946c1c', error: '#c9505a',
+};
+
+// The recessed track and raised chosen segment every segmented control shares, for the few
+// built from something other than toggle buttons (the week's tabs on Schedules)
+export const getSegmentStyle = (mode: PaletteMode) => {
+  const colors = mode === 'dark' ? DARK_COLORS : LIGHT_COLORS;
+  return {
+    track: colors.segmentTrack,
+    thumb: colors.segmentThumb,
+    thumbShadow: mode === 'dark'
+      ? `0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 ${colors.cardHighlight}`
+      : '0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06)',
+  };
 };
 
 const typography: ThemeOptions['typography'] = {
   fontFamily: FONT_FAMILY,
   fontSize: 14,
   h1: { fontSize: '2.25rem', fontWeight: 600, letterSpacing: '-0.035em' },
-  h2: { fontSize: '1.875rem', fontWeight: 600, letterSpacing: '-0.03em' },
+  h2: { fontSize: '1.875rem', fontWeight: 650, letterSpacing: '-0.04em' },
   h3: { fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em' },
   h4: { fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.02em' },
   h5: { fontSize: '1.125rem', fontWeight: 600, letterSpacing: '-0.015em' },
@@ -51,6 +67,10 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
       '::selection': { background: alpha(theme.palette.primary.main, 0.3) },
       ':focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 3 },
       '*': { scrollbarWidth: 'thin', scrollbarColor: `${theme.palette.divider} transparent` },
+      // Each page fades in when it opens. Opacity only: a transform would change where the
+      // Temperature page's fixed press layer is placed.
+      '@keyframes pageEnter': { from: { opacity: 0 } },
+      '#PageContainer': { animation: 'pageEnter 220ms ease-out backwards' },
       '@media (prefers-reduced-motion: reduce)': {
         '*, *::before, *::after': { animation: 'none !important', transition: 'none !important' },
       },
@@ -59,7 +79,12 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
   MuiButton: {
     defaultProps: { disableElevation: true },
     styleOverrides: {
-      root: { borderRadius: 12, padding: '10px 18px', minHeight: 44, transition: 'background-color 150ms ease, border-color 150ms ease' },
+      root: {
+        borderRadius: 12, padding: '10px 18px', minHeight: 44,
+        transition: 'background-color 150ms ease, border-color 150ms ease, transform 120ms ease',
+        // A press gives way slightly under the finger
+        '&:active:not(.Mui-disabled)': { transform: 'scale(0.98)' },
+      },
       sizeSmall: { minHeight: 40, padding: '6px 12px', borderRadius: 10 },
       outlined: ({ theme }) => ({
         borderColor: theme.palette.divider,
@@ -79,7 +104,10 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
     },
   },
   MuiIconButton: { styleOverrides: { root: { borderRadius: 10, minWidth: 44, minHeight: 44 } } },
+  // Surfaces are flat: an edge and no shadow, at every elevation, so no page picks up a fill or a
+  // drop shadow it did not ask for (the Temperature page's dial in particular)
   MuiPaper: {
+    defaultProps: { elevation: 0 },
     styleOverrides: {
       root: ({ theme }) => ({ backgroundImage: 'none', border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }),
     },
@@ -118,6 +146,9 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
       }),
     },
   },
+  // A card catches a faint light along its top edge in the dark, so it reads as a surface
+  // without a drop shadow
+  MuiCard: { styleOverrides: { root: { borderRadius: 18, boxShadow: `inset 0 1px 0 ${colors.cardHighlight}` } } },
   MuiCardContent: { styleOverrides: { root: { padding: 20, '&:last-child': { paddingBottom: 20 } } } },
   // A small square switch: a dark slot that turns to the accent, with a square knob
   MuiSwitch: {
@@ -158,18 +189,21 @@ const buildComponents = (colors: typeof DARK_COLORS): ThemeOptions['components']
   },
   MuiToggleButtonGroup: {
     styleOverrides: {
-      root: { padding: 4, gap: 4, border: 0, borderRadius: 14, backgroundColor: colors.surface },
-      grouped: { border: '0 !important', borderRadius: '10px !important', margin: '0 !important' },
+      root: { padding: 3, gap: 3, border: 0, borderRadius: 12, backgroundColor: colors.segmentTrack },
+      grouped: { border: '0 !important', borderRadius: '9px !important', margin: '0 !important' },
     },
   },
   MuiToggleButton: {
     styleOverrides: {
       root: ({ theme }) => ({
-        textTransform: 'none', color: theme.palette.text.secondary, padding: '8px 16px', minHeight: 40, lineHeight: 1.5,
-        fontSize: CONTROL_FONT_SIZE, border: 0, borderRadius: 14, backgroundColor: colors.surface,
+        textTransform: 'none', color: theme.palette.text.secondary, padding: '7px 16px', minHeight: 36, lineHeight: 1.5,
+        fontSize: CONTROL_FONT_SIZE, fontWeight: 500, border: 0, borderRadius: 12, backgroundColor: 'transparent',
+        transition: 'background-color 180ms ease, color 180ms ease, box-shadow 180ms ease',
+        '&:hover': { backgroundColor: 'transparent', color: theme.palette.text.primary },
         '&.Mui-selected': {
-          backgroundColor: colors.line, color: theme.palette.text.primary,
-          '&:hover': { backgroundColor: colors.track },
+          backgroundColor: colors.segmentThumb, color: theme.palette.text.primary, fontWeight: 600,
+          boxShadow: getSegmentStyle(theme.palette.mode).thumbShadow,
+          '&:hover': { backgroundColor: colors.segmentThumb },
         },
       }),
     },
