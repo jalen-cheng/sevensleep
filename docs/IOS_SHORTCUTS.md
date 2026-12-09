@@ -36,10 +36,9 @@ only use home Wi-Fi):
 
 They are made by `scripts/build_shortcuts.py` and signed with `shortcuts sign` on a Mac. All six
 were added and run in Xcode's iPhone simulator (iOS 27.2) against a stand-in for the Pod, with
-two exceptions the simulator cannot do. It has no Wi-Fi, so the step that reads the Wi-Fi's name
-in the first two was stood in for by hand. And it cannot install Tailscale, so Open SevenSleep's
+one exception the simulator cannot do: it cannot install Tailscale, so Open SevenSleep's
 Tailscale step, which is written from Tailscale's published list of Shortcuts actions, has not
-run: if it shows as "Unknown Action" on your phone, delete it and add Tailscale's own
+run. If it shows as "Unknown Action" on your phone, delete it and add Tailscale's own
 **Connect** in its place. The sections below build the same things by hand.
 
 ## Which address to put in a shortcut

@@ -30,7 +30,15 @@ const HEADING_HEIGHT_PX = 22;
 
 const rowButtonSx = { p: 0.25, minWidth: ROW_BUTTON_PX, minHeight: ROW_BUTTON_PX };
 
-const formatClockTime = (time: Time) => moment(time, 'HH:mm').format('h:mm A');
+// Formats a saved HH:mm wall-clock time without parsing against today's date (immune to DST shifts)
+const formatClockTime = (time: Time) => {
+  const [hourText, minuteText] = time.split(':');
+  const hour24 = Number(hourText);
+  if (Number.isNaN(hour24) || minuteText === undefined) return time;
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${minuteText} ${period}`;
+};
 
 type NightRowProps = PropsWithChildren<{
   // What the row is, e.g. "Bed on", in small capitals above its controls. Left out for the

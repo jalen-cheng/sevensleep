@@ -1,6 +1,6 @@
 # Autopilot (Pod 5, experimental)
 
-Off by default. Switch it on in **Settings > Autopilot > Adjust the temperature while I sleep**.
+Off by default. Switch it on in **Settings > Autopilot > Adjust while I sleep**.
 While someone is asleep the temperature is the autopilot's: it moves the bed a few degrees
 around a base temperature, and the schedule's temperature changes wait until the night is over.
 
@@ -129,8 +129,8 @@ tracker data excluded):
 Errors lean slightly late (+12.0 min onset, +9.7 min wake) rather than early (worst early onset
 was −4 min). Confidence intervals are 95% bootstrap intervals (10,000 resamples). This is one
 sleeper against a wrist tracker rather than polysomnography, and with 14 nights the true average
-error still has roughly a ±8–10 min band. Because the night plan only anchors its curve to onset
-and wake times, ±15–30 min accuracy is enough to steer the bed without early false triggers.
+error still has roughly a ±8–10 min band. This checks detection replay only; temperature steering
+over real nights has not been evaluated here.
 
 ## How it tells you are asleep
 

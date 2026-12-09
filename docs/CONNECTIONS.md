@@ -57,7 +57,7 @@ stage.
 |---|---|
 | "No sleep found in what Apple Health sent" | The Shortcut reached the Pod, and Health has no sleep for the last two weeks. Look in **Health > Browse > Sleep**: if last night is not there, your tracker's app is not writing sleep to Apple Health |
 | **Get Contents of URL** "is not allowed", "can be allowed in Settings" | The setting in the warning above is off. Nothing was sent |
-| "Could not connect to the server", or the address not found | The phone cannot reach the Pod: it is away from home, or not on the home Wi-Fi. At home, allow Shortcuts under **Settings > Privacy & Security > Local Network**, or put the Pod's IP address in the Shortcut's first action |
+| "Could not connect to the server", or the address not found | The phone cannot reach the Pod. With Tailscale (`http://sevensleep:3000`), check that Tailscale is connected on the phone and the Pod's Tailscale name and `:3000` port match. If using `sevensleep.local` at home without Tailscale, allow Shortcuts under **Settings > Privacy & Security > Local Network**, or use the Pod's IP address |
 | "…received… No stay in bed saved on the Pod overlaps it" | The sleep arrived, but the Pod has no saved stay for those hours. It saves stays of 20 minutes or more, and only while a person is on the bed |
 | Nothing at all | Notifications for Shortcuts are off: **Settings > Notifications > Shortcuts** |
 
