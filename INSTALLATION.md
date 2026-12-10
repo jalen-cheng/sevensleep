@@ -52,10 +52,12 @@ like that, stop there: nothing has been changed and the Pod still works with the
 
 ## Before you start
 
-**New Pod 5:** do not set the Pod up in the Eight Sleep app first. Putting it online before step 9
-lets Eight Sleep's updater install an OTA update, which can change the active boot slot or lock out
-the boot prompt. Step 10 adds your Wi-Fi after updates are disabled. (If your Pod 5 was already set
-up in the Eight Sleep app, that is fine — its saved Wi-Fi is still there.)
+**New Pod 5:** you do not need to set the Pod up in the Eight Sleep app first. Putting it online
+before step 9 lets Eight Sleep's updater install an OTA update, which can change the active boot
+slot or lock out the boot prompt. Step 10 adds your Wi-Fi after updates are disabled. (If your
+Pod 5 was already set up in the Eight Sleep app, that is fine — its saved Wi-Fi is still there.
+Older guides say to set up a Pod 5 in the app first; only try that as a fallback if installing
+without app setup does not work on your unit, e.g. on older firmware.)
 
 Tools:
 
