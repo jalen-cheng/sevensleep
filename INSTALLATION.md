@@ -293,6 +293,15 @@ was already confirmed; the confirming itself has not been needed on a Pod yet.
    ```
    systemctl mask swupdate-progress swupdate defibrillator eight-kernel telegraf vector frankenfirmware dac swupdate.socket
    ```
+3. Point Eight Sleep's cloud hosts at nowhere, before the Pod goes online in step 10:
+   ```
+   for host in raw-api-upload.8slp.net update-api.8slp.net device-api.8slp.net; do echo "0.0.0.0 $host # free-sleep-updater-lockout" >> /etc/hosts; done
+   ```
+   Check with `grep 8slp /etc/hosts`: it should print three lines. On one Pod 5, a firmware
+   update was prepared as soon as it joined Wi-Fi even with the services above switched off,
+   and the hub rebooted into slot b. These entries are the same ones the updater lock-out in
+   step 16 adds, with the same marker, so running it later does not duplicate them and
+   `updater_lockout.sh disable` removes them.
 
 ## 10. Wi-Fi
 
@@ -476,7 +485,8 @@ and whether it is confirmed.
    sh /home/dac/free-sleep/scripts/block_internet_access.sh
    ```
 3. Optional: add the updater lock-out. If you followed step 9, the updater services are already
-   masked, and the script leaves those alone. What it adds is entries in `/etc/hosts` that point
+   masked and the hosts entries are already there, and the script leaves the services alone and
+   rewrites the entries without duplicating them. What it adds is entries in `/etc/hosts` that point
    Eight Sleep's cloud hosts (`raw-api-upload.8slp.net`, `update-api.8slp.net`,
    `device-api.8slp.net`) at `0.0.0.0`, so they stay unreachable even while the block is briefly
    lifted for a SevenSleep update. Warnings that a unit was "not found" are harmless; the unit names
@@ -702,8 +712,8 @@ be possible.
    ```
    sh /home/dac/free-sleep/scripts/unblock_internet_access.sh
    ```
-   If you ran the optional updater lock-out in step 16, undo it as well. It is what keeps Eight
-   Sleep's servers unreachable:
+   Undo the updater lock-out as well, even if you skipped it in step 16: it also removes the
+   `/etc/hosts` entries from step 9, which keep Eight Sleep's servers unreachable:
    ```
    sh /home/dac/free-sleep/scripts/updater_lockout.sh disable
    ```
