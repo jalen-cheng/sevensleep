@@ -572,7 +572,9 @@ Once the checks pass, the serial cable can come off:
 2. Open the app. It should no longer be greyed out.
 3. Set one side to the highest temperature and the other to the lowest.
 4. After about ten minutes the two sides should feel clearly different. If they do, the install works.
-5. If not, connect over SSH, run `fs-debug`, and open an issue with its output.
+5. If not, connect over SSH, run `fs-debug`, and open an issue with its output. On a Pod 5 where
+   neither side moves and the app reads the bottom of the scale on both, see
+   [Pod 5: neither side heats or cools](#pod-5-neither-side-heats-or-cools) first.
 
 > **Pod 3 and Pod 4:** nothing below this line has been run on your model. A Pod 3 has no taps or
 > buttons. A Pod 4 has taps instead of buttons: double and triple tap change the temperature, and
@@ -671,6 +673,87 @@ Two guards against a Pod that stops answering. Both are off until you switch the
 | `sh /home/dac/free-sleep/scripts/setup_watchdog.sh hardware` | Resets the Pod if its system freezes, so it is not left frozen with the bed as it was. **Not yet run on a Pod.** Switching it on can reset the Pod once; it is tried for 75 seconds first and only kept if the Pod stays up |
 | `sh /home/dac/free-sleep/scripts/setup_watchdog.sh status` | Says which are on |
 | `sh /home/dac/free-sleep/scripts/setup_watchdog.sh remove` | Takes both out. If the hardware one was on, this can reset the Pod once too |
+
+## Pod 5: neither side heats or cools
+
+Some newer Pod 5 hubs never heat or cool on the firmware they leave the factory with. SevenSleep
+installs fine and the app works, but the bed stays where it is.
+
+**What it looks like.** Both sides read the bottom of the scale in the app (10°C / 50°F,
+"Currently at 10°C") whatever the target, and stay there. The pumps still run.
+
+**Check the cause** over SSH:
+
+```
+journalctl -u frank -b --no-pager | grep -E 'i2c2\] probe|fdc1004|temps 0.00|tec\[' | head
+journalctl -u frank --no-pager | grep 'current frozen FW version' | tail -1
+```
+
+An affected Pod prints lines like these:
+
+```
+[frozen] -> FW: [i2c2] probe: failure
+[frozen] -> FW: [fdc1004] failed to write config
+[frozen] -> FW: temps 0.00 0.00 0.00 0.00
+[frozen] -> FW: tec[left] locked (temp_invalid)
+[frozen] -> FW: tec[right] locked (temp_invalid)
+[frozen] current frozen FW version: 1.4.19
+```
+
+**Why.** The hub's temperature controller runs its own small firmware, which `frank` flashes from
+`/opt/eight/lib/subsystem_updates/firmware-frozen.bbin` when it starts. The factory copy is
+v1.4.19. It keeps trying to reach a water-level chip (the FDC1004) that newer Pod 5 hubs do not
+have, never reads the water temperature, and so locks both sides' heating and cooling. Nothing is
+loose or broken, and opening the hub will not find anything. SevenSleep does not cause it: on the
+Pod this was found on, the same lines were there before SevenSleep was installed. Hubs that do have
+the chip run v1.4.19 normally, so only do the fix below if you see the lines above.
+
+**The fix** is a newer copy of Eight Sleep's own `firmware-frozen.bbin`, unmodified. Community
+reports, collected in the [sleepypod troubleshooting guide](https://github.com/sleepypod/sleepypod.github.io/pull/67),
+say v1.4.95 and v1.4.235 both work. SevenSleep does not include or host Eight Sleep firmware;
+people get the file from another Pod 5 that runs newer firmware. Do not get it by setting the Pod
+up in the Eight Sleep app: that also installs Eight Sleep's current system and ends root access.
+
+1. Check the file before anything else. Its version is the bytes after the first one printed:
+   `3 1 4 235` means v1.4.235.
+   ```
+   od -An -j 28 -N 4 -t u1 firmware-frozen.bbin
+   shasum -a 256 firmware-frozen.bbin
+   ```
+
+   | Version | Size (bytes) | SHA-256 |
+   |---|---|---|
+   | v1.4.19 (factory, the one with the problem) | 70,636 | `e9d8de9903357ed1a0eec8e1155ceee723b953236a515cd4b1ebd9d11bd5f519` |
+   | v1.4.235 (reported to fix it) | 72,756 | `fc53aab2b02d83c27618934d485e23434229e887b7cca76f155d6958354f803c` |
+
+   Do not flash a file whose version you cannot read.
+2. Back up the factory file on the Pod:
+   ```
+   cp -a /opt/eight/lib/subsystem_updates/firmware-frozen.bbin /opt/eight/lib/subsystem_updates/firmware-frozen.bbin.bak
+   ```
+3. From your computer, copy the new file over:
+   ```
+   scp -O -P 8822 firmware-frozen.bbin root@<pod-ip>:/opt/eight/lib/subsystem_updates/firmware-frozen.bbin
+   ```
+4. On the Pod, restart `frank`, which flashes the hub, then SevenSleep. Keep the Pod plugged in
+   while it runs; it takes under a minute:
+   ```
+   systemctl restart frank && systemctl restart free-sleep
+   ```
+5. Check it took:
+   ```
+   journalctl -u frank --since '-5min' --no-pager | grep -E 'Update to FW|current frozen FW version|temps [0-9]|tec\['
+   ```
+   You should see `Update to FW: 1.4.235`, then real water temperatures (`temps 24.31 24.31 …`)
+   and `tec[left] safe, unlocking`. The water-level chip is now reported as
+   `[capwater] sensor unavailable`, which is expected. Within a few minutes the app's "Currently
+   at" starts to move. `current frozen FW version` still says 1.4.19 in this run: `frank` logs
+   it before flashing.
+
+To undo it, copy `firmware-frozen.bbin.bak` back over `firmware-frozen.bbin` and restart `frank`
+again. A firmware reset (see [Going back to Eight Sleep](#going-back-to-eight-sleep)) puts v1.4.19
+back too, so keep your copy of the newer file. Tested on one Pod 5, flashing v1.4.235 over
+v1.4.19.
 
 ## Going back to Eight Sleep
 
