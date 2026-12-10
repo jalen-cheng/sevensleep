@@ -12,7 +12,7 @@ version. Anything older is in the [git history](https://github.com/jalen-cheng/s
 - Minor UI changes: a frosted tab bar with filled icons for the open tab, segmented controls with a raised chosen segment (the week on Schedules among them), grouped lists on Data and Status, softer cards, larger page titles, and pages that fade in.
 
 ### 3.27.1
-- Install guide: warn against setting up a new Pod 5 in the Eight Sleep app first (which can trigger an OTA update); add Wi-Fi in step 10 after disabling updates instead.
+- Install guide: warn against setting up a new Pod 5 in the Eight Sleep app first (which can trigger an OTA update); add Wi-Fi in step 10 after disabling updates instead, and note that the Pod 4 firmware reset works on Pod 5 if `current_slot` is not `a`.
 
 ## 3.26
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.
