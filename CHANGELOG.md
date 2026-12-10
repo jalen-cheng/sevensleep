@@ -11,6 +11,9 @@ version. Anything older is in the [git history](https://github.com/jalen-cheng/s
 - Docs: real-night sleep and wake detection accuracy on Pod 5 (`n = 14` against Apple Health), with a 14-night error chart in `docs/AUTOPILOT.md`.
 - Minor UI changes: a frosted tab bar with filled icons for the open tab, segmented controls with a raised chosen segment (the week on Schedules among them), grouped lists on Data and Status, softer cards, larger page titles, and pages that fade in.
 
+### 3.27.1
+- Install guide: warn against setting up a new Pod 5 in the Eight Sleep app first (which can trigger an OTA update); add Wi-Fi in step 10 after disabling updates instead.
+
 ## 3.26
 - With the autopilot on, the bed is sensed as one sleeper: moving over to the other side in the night no longer ends the sleep or splits the night's record in two.
 - The "Send sleep to SevenSleep" Shortcut asks only for the Pod's address when it is added, not the home Wi-Fi's name.

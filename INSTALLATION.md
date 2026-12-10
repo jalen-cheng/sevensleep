@@ -52,8 +52,10 @@ like that, stop there: nothing has been changed and the Pod still works with the
 
 ## Before you start
 
-**Pod 5 only:** set the Pod up in the Eight Sleep app first. This also saves your Wi-Fi network on
-the Pod, which step 10 relies on.
+**New Pod 5:** do not set the Pod up in the Eight Sleep app first. Putting it online before step 9
+lets Eight Sleep's updater install an OTA update, which can change the active boot slot or lock out
+the boot prompt. Step 10 adds your Wi-Fi after updates are disabled. (If your Pod 5 was already set
+up in the Eight Sleep app, that is fine — its saved Wi-Fi is still there.)
 
 Tools:
 
@@ -90,8 +92,9 @@ On your computer:
    ```
    Windows 10 and 11 include `ssh` and `ssh-keygen`; run them in PowerShell, not Command Prompt.
 3. Choose two new passwords, one for the Pod's `root` user and one for its `rewt` user.
-4. Pod 3 and Pod 4: have your Wi-Fi name and password ready. Use your main network, not a guest
-   network. Do not try to cut the Pod off from the internet at the router; step 16 does that on the Pod.
+4. Have your Wi-Fi name and password ready (unless your Pod is already on your Wi-Fi from the Eight
+   Sleep app). Use your main network, not a guest network. Do not try to cut the Pod off from the
+   internet at the router; step 16 does that on the Pod.
 
 ## 1. Open the hub
 
@@ -295,9 +298,9 @@ First check whether the Pod is already on your network:
 nmcli -g ip4.address device show wlan0
 ```
 
-**If it prints an address, such as `192.168.1.50/24`, skip the rest of this step.** This is the
-normal case on a Pod 5: setting it up in the Eight Sleep app saved your network on the Pod (on the
-test Pod the saved profile was called `customer-wifi`).
+**If it prints an address, such as `192.168.1.50/24`, skip the rest of this step.** This happens if
+the Pod was previously set up in the Eight Sleep app, which saved your network on the Pod (on the
+test Pod 5 the saved profile was called `customer-wifi`).
 
 > **Pod 5: do not run the commands below if you already have an address.** The `sed` line gives
 > every saved Wi-Fi profile the same ID. On the test Pod 5, which then had more than one profile,
