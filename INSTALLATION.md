@@ -52,8 +52,12 @@ like that, stop there: nothing has been changed and the Pod still works with the
 
 ## Before you start
 
-**Pod 5 only:** set the Pod up in the Eight Sleep app first. This also saves your Wi-Fi network on
-the Pod, which step 10 relies on.
+**New Pod 5:** you do not need to set the Pod up in the Eight Sleep app first. Putting it online
+before step 9 lets Eight Sleep's updater install an OTA update, which can change the active boot
+slot or lock out the boot prompt. Step 10 adds your Wi-Fi after updates are disabled. (If your
+Pod 5 was already set up in the Eight Sleep app, that is fine — its saved Wi-Fi is still there.
+Older guides say to set up a Pod 5 in the app first; only try that as a fallback if installing
+without app setup does not work on your unit, e.g. on older firmware.)
 
 Tools:
 
@@ -90,8 +94,9 @@ On your computer:
    ```
    Windows 10 and 11 include `ssh` and `ssh-keygen`; run them in PowerShell, not Command Prompt.
 3. Choose two new passwords, one for the Pod's `root` user and one for its `rewt` user.
-4. Pod 3 and Pod 4: have your Wi-Fi name and password ready. Use your main network, not a guest
-   network. Do not try to cut the Pod off from the internet at the router; step 16 does that on the Pod.
+4. Have your Wi-Fi name and password ready (unless your Pod is already on your Wi-Fi from the Eight
+   Sleep app). Use your main network, not a guest network. Do not try to cut the Pod off from the
+   internet at the router; step 16 does that on the Pod.
 
 ## 1. Open the hub
 
@@ -184,10 +189,12 @@ first letter just needs typing again.
    ```
    printenv current_slot
    ```
-   It must print `current_slot=a`. If it prints anything else, stop. On a Pod 3 or Pod 4, reset
-   the firmware (see [Going back to Eight Sleep](#going-back-to-eight-sleep)) and start again.
-   A Pod 5 has no documented reset, so do not go on: type `run bootcmd` to start it as it was,
-   which changes nothing, and [open an issue](https://github.com/jalen-cheng/sevensleep/issues) with what it printed.
+   It must print `current_slot=a`. If it prints anything else (for example `current_slot=b` after
+   an Eight Sleep OTA update), stop, reset the firmware (see
+   [Going back to Eight Sleep](#going-back-to-eight-sleep)), and start again. On a Pod 5, the
+   [Pod 4 firmware reset steps](docs/pod_4_teardown/3_reset_firmware.png) have been reported to work
+   ([#155](https://github.com/jalen-cheng/sevensleep/issues/155)). If you would rather not reset,
+   type `run bootcmd` to start the Pod as it was, which changes nothing.
 2. Set the boot arguments:
    ```
    setenv bootargs "root=PARTLABEL=rootfs_a rootwait init=/bin/bash"
@@ -295,9 +302,9 @@ First check whether the Pod is already on your network:
 nmcli -g ip4.address device show wlan0
 ```
 
-**If it prints an address, such as `192.168.1.50/24`, skip the rest of this step.** This is the
-normal case on a Pod 5: setting it up in the Eight Sleep app saved your network on the Pod (on the
-test Pod the saved profile was called `customer-wifi`).
+**If it prints an address, such as `192.168.1.50/24`, skip the rest of this step.** This happens if
+the Pod was previously set up in the Eight Sleep app, which saved your network on the Pod (on the
+test Pod 5 the saved profile was called `customer-wifi`).
 
 > **Pod 5: do not run the commands below if you already have an address.** The `sed` line gives
 > every saved Wi-Fi profile the same ID. On the test Pod 5, which then had more than one profile,
@@ -667,15 +674,14 @@ Two guards against a Pod that stops answering. Both are off until you switch the
 
 ## Going back to Eight Sleep
 
-**With a firmware reset (Pod 3 and Pod 4).** This puts the Pod's software back as it left the factory.
+**With a firmware reset (Pod 3, Pod 4 and Pod 5).** This puts the Pod's software back as it left
+the factory.
 
 1. In the Eight Sleep app, remove the Pod from your account.
 2. Reset the Pod's firmware: [Pod 3](docs/pod_3_teardown/6_firmware_reset.jpeg),
-   [Pod 4](docs/pod_4_teardown/3_reset_firmware.png).
+   [Pod 4](docs/pod_4_teardown/3_reset_firmware.png) (also reported to work on a Pod 5 in
+   [#155](https://github.com/jalen-cheng/sevensleep/issues/155)).
 3. Set the Pod up as a new Pod in the app.
-
-**Pod 5: use the steps below.** A Pod 5's board has not been photographed for a hardware reset,
-so the way back is in software.
 
 **Without a reset (any Pod).** This is steps 9, 12 and 16 in reverse: it switches Eight Sleep's
 services back on and leaves SevenSleep's files in place, switched off. The one test Pod is still in
